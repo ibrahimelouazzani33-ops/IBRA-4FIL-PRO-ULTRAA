@@ -1,0 +1,7 @@
+{
+  "appId": "com.ibra.fil4",
+  "appName": "IBRA 4FIL PRO",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
