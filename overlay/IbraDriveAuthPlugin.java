@@ -12,6 +12,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 
 import java.util.Collections;
@@ -49,7 +50,12 @@ public class IbraDriveAuthPlugin extends Plugin {
                         resolveWith(call, result);
                     }
                 })
-                .addOnFailureListener(e -> call.reject("auth_failed: " + e.getMessage()));
+                .addOnFailureListener(e -> rejectWith(call, e));
+    }
+
+    private static void rejectWith(PluginCall call, Exception e) {
+        int code = (e instanceof ApiException) ? ((ApiException) e).getStatusCode() : -1;
+        call.reject("api_" + code + ": " + e.getMessage(), "api_" + code);
     }
 
     private static void resolveWith(PluginCall call, AuthorizationResult result) {
@@ -67,15 +73,18 @@ public class IbraDriveAuthPlugin extends Plugin {
         PluginCall call = pending;
         pending = null;
         if (call == null) return;
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            call.reject("user_cancelled");
-            return;
+        if (data != null) {
+            try {
+                AuthorizationResult result = Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data);
+                if (result != null && result.getAccessToken() != null) {
+                    resolveWith(call, result);
+                    return;
+                }
+            } catch (Exception e) {
+                rejectWith(call, e);
+                return;
+            }
         }
-        try {
-            AuthorizationResult result = Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data);
-            resolveWith(call, result);
-        } catch (Exception e) {
-            call.reject("auth_failed: " + e.getMessage());
-        }
+        call.reject("user_cancelled rc=" + resultCode + " data=" + (data != null));
     }
 }
