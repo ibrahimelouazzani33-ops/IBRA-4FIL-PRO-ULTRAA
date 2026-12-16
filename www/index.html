@@ -14773,21 +14773,8 @@
       let token = null, tokenExp = 0, gisPromise = null, queue = Promise.resolve(), lastDaily = '';
       let lastOk = null, lastErr = null;
       const API = 'https://www.googleapis.com';
-      let nativeProxy = null;
-      const isNativeApp = () => { try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); } catch { return false; } };
-      const nativeAuth = () => {
-        const C = window.Capacitor;
-        if (!C) return null;
-        if (C.Plugins && C.Plugins.IbraDriveAuth) return C.Plugins.IbraDriveAuth;
-        if (nativeProxy) return nativeProxy;
-        try {
-          if (isNativeApp() && typeof C.registerPlugin === 'function') {
-            nativeProxy = C.registerPlugin('IbraDriveAuth');
-            return nativeProxy;
-          }
-        } catch {}
-        return null;
-      };
+      const isNativeApp = () => capIsNative();
+      const nativeAuth = () => (capIsNative() ? capPlugin('IbraDriveAuth') : null);
       const nativeMissing = () => isNativeApp() && !nativeAuth();
       const enabled = () => !!IBRA_DRIVE_CLIENT_ID || !!nativeAuth();
       const isLinked = () => { try { return localStorage.getItem(IBRA_DRIVE_LINK_KEY) === '1'; } catch { return false; } };
@@ -15899,7 +15886,7 @@
             }] : []
           });
           const res = await deliverPdf(blob, pdfFileName('IBRA4FIL-statement'), party.name + ' — ' + periodName);
-          if (res === 'downloaded') showToast('تم تحميل الملف. قائمة المشاركة كتخدم فالتطبيق (APK)', 'success');
+          if (res === 'downloaded') showToast('تم تحميل الملف فقط — ' + capDiag(), 'success');
           else if (res === 'shared') showToast(t('toast_pdf_ready'), 'success');
         } catch (e) {
           console.warn(e);
@@ -15909,6 +15896,39 @@
           delete pdfBtn.dataset.busy;
         }
       });
+    }
+
+    // ============ كشف Capacitor والإضافات (يخدم حتى بلا مكتبة JS) ============
+    function capIsNative() {
+      try {
+        const C = window.Capacitor;
+        if (C) {
+          if (typeof C.isNativePlatform === 'function' && C.isNativePlatform()) return true;
+          if (typeof C.getPlatform === 'function') { const p = C.getPlatform(); if (p && p !== 'web') return true; }
+          if (C.platform && C.platform !== 'web') return true;
+          if (C.isNative === true) return true;
+        }
+        if (window.androidBridge) return true;
+      } catch {}
+      return false;
+    }
+    function capPlugin(name) {
+      const C = window.Capacitor;
+      if (!C) return null;
+      try {
+        if (C.Plugins && C.Plugins[name]) return C.Plugins[name];
+        if (typeof C.registerPlugin === 'function') return C.registerPlugin(name);
+        if (typeof C.nativePromise === 'function') {
+          return new Proxy({}, { get: (_, m) => (m === 'then' ? undefined : (opts) => C.nativePromise(name, String(m), opts || {})) });
+        }
+      } catch {}
+      return null;
+    }
+    function capDiag() {
+      const C = window.Capacitor;
+      let plat = '?';
+      try { plat = C && typeof C.getPlatform === 'function' ? C.getPlatform() : (C ? 'nofn' : 'none'); } catch {}
+      return `cap=${C ? 'yes' : 'no'}, platform=${plat}, bridge=${window.androidBridge ? 'yes' : 'no'}`;
     }
 
     // ============ مولّد PDF (بلا مكتبات) ============
@@ -16107,13 +16127,13 @@
     // مشاركة PDF: نافذة المشاركة ديال الهاتف (Capacitor) ← مشاركة المتصفح ← تحميل مباشر. ما كيفتحش الطابعة أبدا.
     async function deliverPdf(blob, filename, title) {
       const isCancel = e => /cancel|abort/i.test(String((e && (e.name + ' ' + e.message)) || e || ''));
-      const Cap = window.Capacitor;
-      const native = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
-      if (native && typeof Cap.registerPlugin === 'function') {
+      const native = capIsNative();
+      if (native) {
         let lastErr = null;
         try {
-          const FS = Cap.registerPlugin('Filesystem');
-          const SH = Cap.registerPlugin('Share');
+          const FS = capPlugin('Filesystem');
+          const SH = capPlugin('Share');
+          if (!FS || !SH) throw new Error('إضافة المشاركة غير متوفرة (' + capDiag() + ')');
           const data = await pdfBlobToBase64(blob);
           const saved = await FS.writeFile({ path: filename, data, directory: 'CACHE', recursive: true });
           try {
@@ -17310,7 +17330,7 @@
           if (phase === 'share') {
             try {
               const res = await deliverPdf(reportPdfBlob, reportFileName, 'IBRA 4FIL PRO — ' + periodName);
-              if (res === 'downloaded') showToast('تم تحميل الملف. قائمة المشاركة كتخدم فالتطبيق (APK)', 'success');
+              if (res === 'downloaded') showToast('تم تحميل الملف فقط — ' + capDiag(), 'success');
               else if (res === 'shared') showToast(t('rep_share_toast', { period: periodName }), 'purple');
             } catch (e) {
               console.warn(e);
