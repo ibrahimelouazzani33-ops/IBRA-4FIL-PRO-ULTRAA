@@ -940,6 +940,29 @@
     .kpi-card[data-tone="emerald"] .kpi-micro-icon { color: #10B981; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.25); }
     .kpi-card[data-tone="amber"] .kpi-micro-icon { color: #F59E0B; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.26); }
     .kpi-card[data-tone="orange"] .kpi-micro-icon { color: #F97316; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.26); }
+    /* بطاقات تراكمية ثابتة (ما كتتأثرش بالفترة المختارة) */
+    .kpi-grid .kpi-card[data-cumulative="true"] {
+      --neon: #0EA5E9;
+      border-color: rgba(14, 165, 233, 0.38);
+      background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(14, 165, 233, 0.04));
+    }
+    .kpi-card[data-tone="sky"] .kpi-micro-icon { color: #0EA5E9; background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.28); }
+    :root .kpi-grid[data-share-mode] #kpi-collected,
+    :root .kpi-grid[data-share-mode] #kpi-clients-rem { color: #0EA5E9 !important; }
+    .kpi-net-detail {
+      display: flex; flex-direction: column; gap: 2px; width: 100%;
+      margin-top: 2px; padding-top: 5px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: clamp(9px, 2.5vw, 10px); line-height: 1.35; color: var(--muted); text-align: right;
+    }
+    .kpi-net-detail[hidden] { display: none; }
+    .kpi-net-detail > span, .kpi-net-detail > b { display: block; white-space: nowrap; overflow: hidden; min-width: 0; }
+    .kpi-net-detail .kpi-net-total-val { font-size: 1.25em; }
+    .kpi-card-head .kpi-card-label { min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; }
+    .kpi-card-label .kpi-net-period { white-space: nowrap; }
+    .kpi-card-sub { white-space: nowrap; overflow: hidden; }
+    .kpi-net-period { display: block; font-size: .82em; font-weight: 600; opacity: .85; }
+    .kpi-net-detail b { color: var(--ink); font-weight: 700; }
     .kpi-card[data-tone="slate"] .kpi-micro-icon { color: var(--ink); background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.24); }
 
     /* Tab Views for Secondary Tabs */
@@ -2111,6 +2134,19 @@
       border-color: var(--lime);
       box-shadow: 0 0 0 3px rgb(255 255 255 / .14);
     }
+    /* حقل مبلغ الدفعة readonly (باش ما يطلعش الكلافي) لكن بنفس شكل الحقل العادي */
+    #ws-pay-amt[readonly] {
+      background: rgb(0 0 0 / .22);
+      border-style: solid;
+      border-color: var(--line);
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    :root:not([data-theme="dark"]) #ws-pay-amt[readonly] { background: var(--surface); border-color: var(--line); }
+    #ws-pay-amt[readonly]:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgb(255 255 255 / .14); }
+    #ws-pay-amt[readonly][data-calc-target="true"] { border-color: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.24); }
+    :root[data-theme="dark"] #ws-pay-amt[readonly][data-calc-target="true"] { border-color: #818CF8; box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.24); }
     textarea.input-box {
       height: 62px;
       padding: 8px 12px;
@@ -11805,24 +11841,29 @@
           </div>
           <div class="kpi-card-val"><span class="kpi-num" id="kpi-net">••••</span><span class="kpi-cur">د.م</span></div>
           <span class="kpi-card-sub">بعد التسويات</span>
+          <div class="kpi-net-detail" id="kpi-net-detail" hidden>
+            <span id="kpi-net-total-lbl">الباقي الكلي (الفترة المختارة + ما قبلها)</span><b id="kpi-net-total" class="kpi-net-total-val">••••</b>
+          </div>
         </div>
       </div>
       <div class="kpi-grid" id="kpi-scroll-grid" data-share-mode="50" hidden>
-        <div class="kpi-card" id="kpi-collected-card" data-tone="emerald" hidden>
+        <div class="kpi-card" id="kpi-collected-card" data-tone="sky" data-cumulative="true" hidden>
           <div class="kpi-card-head">
             <span class="kpi-card-label">المستلم فعلياً من الكليان</span>
             <svg class="kpi-micro-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.5"/><path d="M8.5 10.5L12 14l3.5-3.5"/><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
           </div>
           <div class="kpi-card-val"><span class="kpi-num" id="kpi-collected">••••</span><span class="kpi-cur">د.م</span></div>
           <span class="kpi-card-sub">التحصيلات الفعلية</span>
+          <div class="kpi-net-detail"><span id="kpi-col-period-line">••••</span></div>
         </div>
-        <div class="kpi-card kpi-card-interactive" id="kpi-clients-rem-card" data-tone="amber" role="button" tabindex="0" aria-label="عرض قائمة الكليان لي عليهم كريدي" hidden>
+        <div class="kpi-card kpi-card-interactive" id="kpi-clients-rem-card" data-tone="sky" data-cumulative="true" role="button" tabindex="0" aria-label="عرض قائمة الكليان لي عليهم كريدي" hidden>
           <div class="kpi-card-head">
             <span class="kpi-card-label">الباقي عند الكليان</span>
             <svg class="kpi-micro-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="kpi-card-val"><span class="kpi-num" id="kpi-clients-rem">••••</span><span class="kpi-cur">د.م</span></div>
           <span class="kpi-card-sub">مستحقات غير محصلة</span>
+          <div class="kpi-net-detail"><span id="kpi-rem-period-line">••••</span></div>
         </div>
       </div>
     <section class="recent-card" id="recent-ops-card" aria-label="آخر العمليات">
@@ -13151,23 +13192,38 @@
     })();
     window.onAndroidBootReschedule = () => IbraAlarmEngine.rescheduleAllWorkAlarms();
 
+    let lastCoreSaveSig = '';
     function saveCoreStores(skipAutoSync = false) {
+      // المزامنة التلقائية كتبدا غير إلا تبدلات البيانات فعلا (باش ما تدخلش فحلقة لا نهائية:
+      // مزامنة -> إعادة رسم -> حفظ -> مزامنة ...)
+      let changed = true;
       try {
-        safeSet('ibra-4fil-transactions', JSON.stringify(transactions));
-        safeSet('ibra-4fil-clients', JSON.stringify(clientsStore));
-        safeSet('ibra-4fil-suppliers', JSON.stringify(suppliersStore));
-        safeSet('ibra-4fil-notes', JSON.stringify(notesStore));
+        const a = JSON.stringify(transactions), b = JSON.stringify(clientsStore), c = JSON.stringify(suppliersStore), d = JSON.stringify(notesStore);
+        safeSet('ibra-4fil-transactions', a);
+        safeSet('ibra-4fil-clients', b);
+        safeSet('ibra-4fil-suppliers', c);
+        safeSet('ibra-4fil-notes', d);
+        const sig = a + '|' + b + '|' + c + '|' + d;
+        changed = sig !== lastCoreSaveSig;
+        lastCoreSaveSig = sig;
       } catch {}
-      if (!skipAutoSync && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('core');
+      if (!skipAutoSync && changed && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('core');
     }
     let workshopPayments = [];
     try {
       const savedWs = readStoreSafe('ibra-4fil-workshop-payments');
       if (Array.isArray(savedWs)) workshopPayments = savedWs;
     } catch {}
+    let lastWsSaveSig = '';
     function saveWorkshopPayments(skipAutoSync = false) {
-      try { safeSet('ibra-4fil-workshop-payments', JSON.stringify(workshopPayments)); } catch {}
-      if (!skipAutoSync && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('workshop');
+      let changed = true;
+      try {
+        const w = JSON.stringify(workshopPayments);
+        safeSet('ibra-4fil-workshop-payments', w);
+        changed = w !== lastWsSaveSig;
+        lastWsSaveSig = w;
+      } catch {}
+      if (!skipAutoSync && changed && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('workshop');
     }
     function toLocalIsoDate(d) {
       const dt = d instanceof Date ? d : new Date(d || Date.now());
@@ -13696,8 +13752,63 @@
       return true;
     }
 
+    function fitOneLine(el, minPx = 8) {
+      if (!el) return;
+      el.style.fontSize = '';
+      if (!el.clientWidth) return; // مخبّية
+      let s = parseFloat(getComputedStyle(el).fontSize) || 10;
+      let guard = 24;
+      while (el.scrollWidth > el.clientWidth + 0.5 && s > minPx && guard-- > 0) {
+        s -= 0.5;
+        el.style.fontSize = s + 'px';
+      }
+    }
+    function fitKpiTexts() {
+      requestAnimationFrame(() => {
+        ['#kpi-income-card .kpi-card-label', '#kpi-services-card .kpi-card-label', '#kpi-share-card .kpi-card-label',
+         '#kpi-collected-card .kpi-card-label', '#kpi-clients-rem-card .kpi-card-label', '#kpi-expense-label', '#kpi-net-label',
+         '#kpi-net-total-lbl', '#kpi-col-period-line', '#kpi-rem-period-line'
+        ].forEach(sel => fitOneLine($(sel)));
+        $$('.kpi-card-sub').forEach(el => fitOneLine(el, 8.5));
+      });
+    }
+    window.addEventListener('resize', () => { try { fitKpiTexts(); } catch {} });
+
+    function periodNameAr(period = activePeriod) {
+      const m = { today: 'اليوم', yesterday: 'أمس', thisWeek: 'هذا الأسبوع', lastWeek: 'الأسبوع الماضي', thisMonth: 'هذا الشهر', lastMonth: 'الشهر الماضي', custom: 'الفترة المخصصة', all: 'الكل' };
+      return m[period] || 'الفترة المختارة';
+    }
+
+    function periodStartDate(period = activePeriod, customStart = globalCustomStart) {
+      if (period === 'all') return null;
+      const now = startOfDay(new Date());
+      if (period === 'today') return now;
+      if (period === 'yesterday') { const y = new Date(now); y.setDate(y.getDate() - 1); return y; }
+      if (period === 'thisWeek' || period === 'lastWeek') {
+        const ws = new Date(now);
+        ws.setDate(ws.getDate() - ((now.getDay() + 6) % 7));
+        if (period === 'lastWeek') ws.setDate(ws.getDate() - 7);
+        return ws;
+      }
+      if (period === 'thisMonth') return new Date(now.getFullYear(), now.getMonth(), 1);
+      if (period === 'lastMonth') return new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      if (period === 'custom') return customStart ? startOfDay(new Date(customStart)) : null;
+      return null;
+    }
+
     function renderKpis() {
       saveCoreStores();
+      // اسم الفترة المختارة بين قوسين فعناوين البطاقات المتغيرة حسب الفترة
+      ['#kpi-income-card .kpi-card-label', '#kpi-services-card .kpi-card-label', '#kpi-share-card .kpi-card-label', '#kpi-collected-card .kpi-card-label', '#kpi-expense-label'].forEach(sel => {
+        const el = $(sel);
+        if (!el) return;
+        const old = el.querySelector(':scope > .kpi-net-period');
+        if (old) old.remove();
+        const sp = document.createElement('span');
+        sp.className = 'kpi-net-period';
+        sp.textContent = '(' + periodNameAr() + ')';
+        el.appendChild(sp);
+      });
       const masked = kpiPanel.hasAttribute('data-masked');
       if (masked) {
         kpiIncomeEl.textContent = '••••';
@@ -13707,10 +13818,14 @@
         if (kpiClientsRemEl) kpiClientsRemEl.textContent = '••••';
         kpiExpenseEl.textContent = '••••';
         kpiNetEl.textContent = '••••';
+        { const tt = $('#kpi-net-total'); if (tt) tt.textContent = '••••'; }
+        { const a = $('#kpi-col-period-line'), b = $('#kpi-rem-period-line'); if (a) a.textContent = 'تراكمي منذ البداية: ••••'; if (b) b.textContent = 'كريدي جديد (' + periodNameAr() + '): ••••'; }
+        fitKpiTexts();
         renderAnalytics();
         return;
       }
       let totalServices = 0;
+      let periodNewCredit = 0;
       let income = 0;
       let personalWithdrawal = 0;
       let operationalExpense = 0;
@@ -13719,6 +13834,7 @@
         if (!matchesPeriod(tx.date)) return;
         if (tx.op === 'مدخول جديد') {
           totalServices += (tx.total || 0);
+          periodNewCredit += Math.max(0, (tx.total || 0) - (tx.paid || 0));
           income += (tx.cashFlow || 0);
         } else if (tx.op === 'خلاص كريدي قديم') {
           income += (tx.cashFlow || 0);
@@ -13732,7 +13848,13 @@
       });
       const is50 = typeof appSettings !== 'undefined' && appSettings.accountShare === 50;
       const fmtNum = n => formatMoneyNumber(n);
-      const clientsRem = Math.max(0, totalServices - income);
+      // تراكمي ثابت: كل العمليات منذ البداية (ما كيتأثرش بالفترة المختارة)
+      let cumCollected = 0;
+      transactions.forEach(tx => {
+        if (tx && (tx.op === 'مدخول جديد' || tx.op === 'خلاص كريدي قديم')) cumCollected += (tx.cashFlow || 0);
+      });
+      const clientsRem = (typeof clientsStore !== 'undefined' ? clientsStore : []).reduce((s, c) => s + (Number(c && c.credit) || 0), 0);
+      const netDetailEl = $('#kpi-net-detail');
       if (is50) {
         const allPersonal50 = personalWithdrawal + operationalExpense;
         const share50 = totalServices * 0.5;
@@ -13750,16 +13872,55 @@
         kpiExpenseEl.textContent = fmtNum(allPersonal50);
         kpiNetEl.textContent = fmtNum(netAtWorkshop);
         kpiNetEl.removeAttribute('data-negative');
+        const netLblEl = $('#kpi-net-label');
+        if (netLblEl) {
+          const base = (typeof t === 'function' ? t('kpi_net_50') : 'الصافي المتبقي عند المشغّل');
+          netLblEl.innerHTML = '';
+          netLblEl.appendChild(document.createTextNode(base));
+          const sp = document.createElement('span');
+          sp.className = 'kpi-net-period';
+          sp.textContent = '(' + periodNameAr() + ')';
+          netLblEl.appendChild(sp);
+        }
+        // الباقي القديم التراكمي = صافي كل العمليات لي قبل بداية الفترة المختارة
+        const pStart = periodStartDate();
+        const wsAll = typeof workshopPayments !== 'undefined' ? workshopPayments : [];
+        const oldNet = pStart ? (() => {
+          let svc = 0, spent = 0, wsPaid = 0;
+          transactions.forEach(tx => {
+            if (!tx || startOfDay(tx.date) >= pStart) return;
+            if (tx.op === 'مدخول جديد') svc += (tx.total || 0);
+            else if (tx.op === 'مصروف') spent += (tx.cashFlow || 0);
+          });
+          wsAll.forEach(p => {
+            if (!p || p.fromExpense) return;
+            const dt = p.date ? new Date(p.date) : null;
+            if (!dt || isNaN(dt.getTime()) || startOfDay(dt) >= pStart) return;
+            wsPaid += (Number(p.amount) || 0);
+          });
+          return svc * 0.5 - wsPaid - spent;
+        })() : 0;
+        if (netDetailEl) {
+          netDetailEl.hidden = false;
+          const tt = $('#kpi-net-total'), tl = $('#kpi-net-total-lbl');
+          if (tl) tl.textContent = 'الباقي الكلي (' + periodNameAr() + (pStart ? ' + ما قبله' : '') + ')';
+          if (tt) tt.textContent = fmtNum(netAtWorkshop + oldNet);
+        }
       } else {
         const totalPaidExpenses = operationalExpense + supplierExpense + personalWithdrawal;
         const netCash = income - totalPaidExpenses;
         kpiIncomeEl.textContent = fmtNum(totalServices);
+        if (netDetailEl) netDetailEl.hidden = true;
         if (kpiCollectedEl) kpiCollectedEl.textContent = fmtNum(income);
         if (kpiClientsRemEl) kpiClientsRemEl.textContent = fmtNum(clientsRem);
         kpiExpenseEl.textContent = fmtNum(totalPaidExpenses);
         kpiNetEl.textContent = fmtNum(netCash);
         kpiNetEl.toggleAttribute('data-negative', netCash < 0);
       }
+      { const a = $('#kpi-col-period-line'), b = $('#kpi-rem-period-line');
+        if (a) a.textContent = 'تراكمي منذ البداية: ' + fmtNum(cumCollected);
+        if (b) b.textContent = 'كريدي جديد (' + periodNameAr() + '): ' + fmtNum(periodNewCredit); }
+      fitKpiTexts();
       renderAnalytics();
     }
 
@@ -14557,6 +14718,7 @@
     function getGlobalSyncState() {
       if (globalSyncBusy) return 'syncing';
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'failed';
+      if (typeof IBraDrive !== 'undefined' && IBraDrive && IBraDrive.issue()) return 'failed';
       const allItems = [
         ...(typeof transactions !== 'undefined' ? transactions : []),
         ...(typeof clientsStore !== 'undefined' ? clientsStore : []),
@@ -14582,6 +14744,11 @@
         shortLabel = 'جاري...';
         svgHtml = '<svg class="drive-spin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
       }
+      if (st === 'failed' && typeof IBraDrive !== 'undefined' && IBraDrive) {
+        const di = IBraDrive.issue();
+        if (di === 'unlinked') { shortLabel = 'غير مربوط'; titleTxt = 'Google Drive ما مربوطش، اضغط للربط'; }
+        else if (di === 'error') { shortLabel = 'فشل الربط'; titleTxt = IBraDrive.lastErrorShort(); }
+      }
       if (kpiSyncBtn) {
         kpiSyncBtn.setAttribute('data-sync', st);
         kpiSyncBtn.title = titleTxt;
@@ -14602,10 +14769,26 @@
     const IBRA_DRIVE_CLIENT_ID = '';
     const IBRA_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
     const IBRA_DRIVE_LINK_KEY = 'ibra-4fil-drive-linked-v1';
-    const IBraDrive = (() => {
+    var IBraDrive = (() => {
       let token = null, tokenExp = 0, gisPromise = null, queue = Promise.resolve(), lastDaily = '';
+      let lastOk = null, lastErr = null;
       const API = 'https://www.googleapis.com';
-      const nativeAuth = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.IbraDriveAuth) || null;
+      let nativeProxy = null;
+      const isNativeApp = () => { try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); } catch { return false; } };
+      const nativeAuth = () => {
+        const C = window.Capacitor;
+        if (!C) return null;
+        if (C.Plugins && C.Plugins.IbraDriveAuth) return C.Plugins.IbraDriveAuth;
+        if (nativeProxy) return nativeProxy;
+        try {
+          if (isNativeApp() && typeof C.registerPlugin === 'function') {
+            nativeProxy = C.registerPlugin('IbraDriveAuth');
+            return nativeProxy;
+          }
+        } catch {}
+        return null;
+      };
+      const nativeMissing = () => isNativeApp() && !nativeAuth();
       const enabled = () => !!IBRA_DRIVE_CLIENT_ID || !!nativeAuth();
       const isLinked = () => { try { return localStorage.getItem(IBRA_DRIVE_LINK_KEY) === '1'; } catch { return false; } };
       const setLinked = v => { try { v ? localStorage.setItem(IBRA_DRIVE_LINK_KEY, '1') : localStorage.removeItem(IBRA_DRIVE_LINK_KEY); } catch {} };
@@ -14704,15 +14887,95 @@
       }
       async function connect() {
         if (!enabled()) throw new Error('no_client_id');
-        await getToken('consent');
+        try {
+          await getToken('consent');
+        } catch (err) { noteError(err); throw err; }
         setLinked(true);
+        noteOk();
       }
       function disconnect() {
         try { if (token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, () => {}); } catch {}
         token = null; tokenExp = 0; lastDaily = '';
+        lastOk = null; lastErr = null;
         setLinked(false);
       }
-      return { enabled, isLinked, connect, disconnect, backup, downloadLatest };
+      function explain(err) {
+        const raw = String((err && (err.message || err.errorMessage)) || err || 'unknown');
+        const hay = raw + ' ' + String((err && err.code) || '');
+        const has = k => hay.indexOf(k) !== -1;
+        const m = hay.match(/api_(-?\d+)/);
+        const api = m ? Number(m[1]) : null;
+        const SHA = '59:48:5E:69:81:27:BB:AB:3F:D1:3D:EA:1D:5A:44:17:BD:D8:76:0E';
+        let short, detail = '';
+        if (has('not implemented') || has('UNIMPLEMENTED')) {
+          short = 'إضافة Google Drive ما مسجّلاش فالتطبيق';
+          detail = 'أعد بناء الـ APK بآخر نسخة من الملفات (MainActivity.java و IbraDriveAuthPlugin.java).';
+        } else if (has('drive_not_linked') || has('no_client_id')) {
+          short = 'Google Drive ما مربوطش بعد';
+          detail = 'اضغط «ربط الحساب» من الإعدادات ← النسخ الاحتياطي.';
+        } else if (has('needs_consent')) {
+          short = 'خاص موافقتك على الوصول لـ Google Drive';
+          detail = 'اضغط «ربط الحساب» ووافق على الصلاحيات.';
+        } else if (has('user_cancelled')) {
+          short = 'تلغات العملية أو Google منعت الدخول';
+          detail = 'إلا ظهرات ليك صفحة «تم حظر الوصول / Access blocked»: زيد بريدك فـ Google Cloud ← Google Auth Platform ← Audience ← Test users. وإلا سدّيتي النافذة، عاود وكمّل الموافقة.';
+        } else if (api === 10) {
+          short = 'إعدادات OAuth ما مطابقينش (خطأ 10)';
+          detail = 'فـ Google Cloud تأكد من Android client: اسم الحزمة com.ibra.fil4 وبصمة SHA-1 هي ' + SHA + '. وتأكد بلي Google Drive API مفعّل. ومن بعد انتظر بضع دقائق وعاود.';
+        } else if (api === 12500) {
+          short = 'فشل تسجيل الدخول بـ Google (12500)';
+          detail = 'غالبًا شاشة الموافقة (Google Auth Platform) ناقصة أو بريدك ماشي ضمن Test users.';
+        } else if (api === 12501 || api === 16) {
+          short = 'تلغات عملية الربط (' + api + ')';
+          detail = 'عاود وكمّل الموافقة.';
+        } else if (api === 7 || api === 15 || has('Failed to fetch') || has('NetworkError')) {
+          short = 'ما كاينش اتصال بالإنترنت';
+          detail = 'تأكد من الإنترنت وعاود.';
+        } else if (api === 8) {
+          short = 'خطأ داخلي من Google Play Services (8)';
+          detail = 'عاود بعد شوية، ونتأكد بلي Google Play Services محدّثة.';
+        } else if (api === 1 || api === 2 || api === 3 || api === 17) {
+          short = 'Google Play Services ما خدامينش أو خاصهم تحديث (' + api + ')';
+          detail = 'حدّث Google Play Services من متجر Play.';
+        } else if (api === 4) {
+          short = 'خاصك تسجّل الدخول بحساب Google فالهاتف (4)';
+          detail = 'زيد حساب Google فإعدادات الهاتف ثم عاود.';
+        } else if (api !== null) {
+          short = 'Google رجّعات خطأ (رمز ' + api + ')';
+        } else if (has('drive_401')) {
+          short = 'انتهت صلاحية الدخول (401)';
+          detail = 'عاود ربط الحساب.';
+        } else if (has('drive_403')) {
+          short = 'Google Drive API ما مفعّلش أو الصلاحية ناقصة (403)';
+          detail = 'فـ Google Cloud فعّل Google Drive API، وزيد النطاق https://www.googleapis.com/auth/drive.appdata فـ Data Access.';
+        } else if (/drive_(\d+)/.test(hay)) {
+          short = 'Google Drive رفض الطلب (رمز ' + hay.match(/drive_(\d+)/)[1] + ')';
+        } else if (has('no_token') || has('resolution_failed')) {
+          short = 'ما قدرناش نحصلو على إذن الوصول من Google';
+          detail = 'عاود الربط.';
+        } else {
+          short = 'سبب غير معروف';
+        }
+        return { short, detail, raw: raw.slice(0, 240) };
+      }
+      function noteError(err) { lastOk = false; lastErr = explain(err); }
+      function noteOk() { lastOk = true; lastErr = null; }
+      function issue() {
+        if (!enabled()) {
+          if (nativeMissing()) { if (!lastErr) noteError(new Error('not implemented')); return 'error'; }
+          return '';
+        }
+        if (!isLinked()) return 'unlinked';
+        if (lastOk === false) return 'error';
+        return '';
+      }
+      function lastErrorShort() { return lastErr ? lastErr.short : 'سبب غير معروف'; }
+      function diagHtml() {
+        if (!lastErr) return '';
+        const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        return `<div class="setting-sub" dir="auto" style="color:#fb7185;margin-top:8px;line-height:1.7;user-select:text;">⚠️ سبب فشل الربط: ${esc(lastErr.short)}${lastErr.detail ? '<br>' + esc(lastErr.detail) : ''}<br><bdi dir="ltr" style="opacity:.7;font-size:11px;">${esc(lastErr.raw)}</bdi></div>`;
+      }
+      return { enabled, nativeMissing, isLinked, connect, disconnect, backup, downloadLatest, noteError, noteOk, issue, lastErrorShort, diagHtml };
     })();
 
     // إيقاف الأنيميشن اللانهائية فقط ملي التطبيق ما كيبانش (توفير بطارية وتخفيف الاهتزاز)
@@ -14736,6 +14999,8 @@
       fn();
       saved.forEach(([el, top]) => { el.scrollTop = top; });
     }
+
+    setTimeout(() => { try { if (IBraDrive.enabled() && !!appSettings.backupConnected !== IBraDrive.isLinked()) { appSettings.backupConnected = IBraDrive.isLinked(); persistAppSettings(); if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts(); } } catch {} try { if (IBraDrive.enabled() && IBraDrive.isLinked()) triggerAutoDriveSync(); else syncTopDriveBtn(); } catch {} }, 3000);
 
     let autoDriveSyncTimer = null;
     let pendingAutoDriveSync = false;
@@ -14793,7 +15058,10 @@
           }).then(r => { if (!r.ok) throw new Error('drive_' + r.status); });
         } else if (IBraDrive.enabled()) {
           throw new Error('drive_not_linked');
+        } else if (IBraDrive.nativeMissing()) {
+          throw new Error('not implemented');
         }
+        IBraDrive.noteOk();
         try { localStorage.removeItem('ibra-4fil-drive-mirror-v1'); } catch {}
         transactions.forEach(x => { if (x) x.syncStatus = 'synced'; });
         clientsStore.forEach(x => { if (x) x.syncStatus = 'synced'; });
@@ -14815,11 +15083,9 @@
         globalSyncBusy = false;
         [transactions, clientsStore, suppliersStore, workshopPayments].forEach(arr => arr.forEach(x => { if (x) x.syncStatus = 'failed'; }));
         refreshAllSyncViews(true);
-        if (showSuccessToast) {
-          showToast(String(err && err.message) === 'drive_not_linked'
-            ? 'ربط Google Drive من الإعدادات > النسخ الاحتياطي'
-            : 'المزامنة مع Google Drive فشلات، عاود حاول', 'warning');
-        }
+        IBraDrive.noteError(err);
+        syncTopDriveBtn();
+        if (showSuccessToast) showToast(IBraDrive.lastErrorShort(), 'warning');
         return false;
       }
     }
@@ -14840,6 +15106,11 @@
 
     function handleGlobalSyncClick(e) {
       if (globalSyncBusy) return;
+      if (IBraDrive.enabled() && !IBraDrive.isLinked()) {
+        showToast('Google Drive ما مربوطش، ربطو من هنا', 'warning');
+        try { openSettingSubModal('backup'); } catch {}
+        return;
+      }
       const triggerEl = e && e.currentTarget ? e.currentTarget : navSyncBtn;
       if (typeof triggerMagicPop === 'function' && triggerEl) triggerMagicPop(triggerEl);
       performAutoDriveSyncNow(true);
@@ -15597,12 +15868,280 @@
         window.open(waNum ? `https://wa.me/${waNum}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
       });
       const pdfBtn = $('#pf-share-pdf', pfileBody);
-      pdfBtn.addEventListener('click', () => {
-        runSaveLoading(pdfBtn, () => {
-          window.print();
-          showToast(t('toast_pdf_ready'), 'success');
-        }, 1000);
+      pdfBtn.addEventListener('click', async () => {
+        if (pdfBtn.dataset.busy === 'true') return;
+        pdfBtn.dataset.busy = 'true';
+        const origHtml = pdfBtn.innerHTML;
+        pdfBtn.innerHTML = '<span class="btn-save-spinner" aria-hidden="true"></span><span>جاري التجهيز…</span>';
+        try {
+          const blob = await buildPdfBlob({
+            title: party.name,
+            subtitle: periodName,
+            phone: party.phone || '',
+            dateText: pdfDateText(),
+            fileTitle: 'IBRA 4FIL PRO Statement',
+            rows: [
+              { label: isClient ? t('pfile_services_sum') : t('pfile_purchases_sum'), value: formatMoney(sumServices) },
+              { label: t('pfile_paid'), value: formatMoney(sumPaid), color: '#059669' },
+              { label: t('pfile_credit'), value: formatMoney(sumCredit), color: '#D97706' },
+              { label: t('report_debt_col'), value: formatMoney(sumOldDebt), color: '#0284C7' }
+            ],
+            net: { label: isClient ? t('entry_rem_on_him') : t('entry_rem_to_him'), value: formatMoney(party.credit) },
+            sectionTitle: 'تفاصيل العمليات',
+            sectionCount: periodTxs.length,
+            blocks: periodTxs.length ? [{
+              name: party.name,
+              meta: periodName,
+              lines: periodTxs.map(tx => {
+                const d = new Date(tx.date);
+                return `${tx.op} — ${formatMoney(tx.cashFlow || tx.total)} (${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')})`;
+              })
+            }] : []
+          });
+          const res = await deliverPdf(blob, pdfFileName('IBRA4FIL-statement'), party.name + ' — ' + periodName);
+          if (res === 'downloaded') showToast('تم تحميل ملف PDF', 'success');
+          else if (res === 'shared') showToast(t('toast_pdf_ready'), 'success');
+        } catch (e) {
+          console.warn(e);
+          showToast('تعذر تجهيز ملف PDF', 'warning');
+        } finally {
+          pdfBtn.innerHTML = origHtml;
+          delete pdfBtn.dataset.busy;
+        }
       });
+    }
+
+    // ============ مولّد PDF (بلا مكتبات) ============
+    // كيرسم صفحات A4 منظمة بجودة عالية، وكيركّبها فملف PDF حقيقي، وكيشاركو بلا ما يفتح الطابعة.
+    const PDF_W = 1240, PDF_H = 1754, PDF_M = 72;
+    const PDF_FONT = '"Almarai","Cairo","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif';
+
+    function pdfDateText(d = new Date()) {
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}  ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    async function buildPdfBlob(spec) {
+      try {
+        await document.fonts.load('700 30px Almarai');
+        await document.fonts.load('400 26px Almarai');
+        await document.fonts.ready;
+      } catch {}
+      const C = { accent: '#4F46E5', accent2: '#7C3AED', ink: '#1F2433', muted: '#6B7280', line: '#E5E7EB', zebra: '#F6F7FF', card: '#F3F4FF' };
+      const pages = [];
+      let cv = null, g = null, y = 0;
+      const R = PDF_W - PDF_M, L = PDF_M;
+
+      const txt = (s, x, yy, o = {}) => {
+        const size = o.size || 28;
+        g.font = `${o.weight || 400} ${size}px ${PDF_FONT}`;
+        g.fillStyle = o.color || C.ink;
+        g.textAlign = o.align || 'right';
+        g.direction = o.dir || 'rtl';
+        g.textBaseline = 'middle';
+        let str = String(s == null ? '' : s);
+        if (o.maxW) {
+          while (g.measureText(str).width > o.maxW && str.length > 4) str = str.slice(0, -2);
+          if (str !== String(s)) str += '…';
+        }
+        g.fillText(str, x, yy);
+      };
+      const rrect = (x, yy, w, h, r, fill, stroke, sw) => {
+        g.beginPath();
+        g.moveTo(x + r, yy); g.lineTo(x + w - r, yy); g.quadraticCurveTo(x + w, yy, x + w, yy + r);
+        g.lineTo(x + w, yy + h - r); g.quadraticCurveTo(x + w, yy + h, x + w - r, yy + h);
+        g.lineTo(x + r, yy + h); g.quadraticCurveTo(x, yy + h, x, yy + h - r);
+        g.lineTo(x, yy + r); g.quadraticCurveTo(x, yy, x + r, yy);
+        g.closePath();
+        if (fill) { g.fillStyle = fill; g.fill(); }
+        if (stroke) { g.strokeStyle = stroke; g.lineWidth = sw || 2; g.stroke(); }
+      };
+
+      const newPage = first => {
+        cv = document.createElement('canvas');
+        cv.width = PDF_W; cv.height = PDF_H;
+        g = cv.getContext('2d');
+        g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, PDF_W, PDF_H);
+        pages.push(cv);
+        const hh = first ? 230 : 110;
+        const grad = g.createLinearGradient(0, 0, PDF_W, hh);
+        grad.addColorStop(0, C.accent); grad.addColorStop(1, C.accent2);
+        g.fillStyle = grad; g.fillRect(0, 0, PDF_W, hh);
+        if (first) {
+          txt(spec.title, R, 84, { size: 50, weight: 800, color: '#fff', maxW: PDF_W - 2 * PDF_M });
+          txt(spec.subtitle || '', R, 150, { size: 32, weight: 600, color: 'rgba(255,255,255,.92)', maxW: 700 });
+          txt(spec.dateText, L, 150, { size: 24, color: 'rgba(255,255,255,.85)', align: 'left', dir: 'ltr' });
+          if (spec.phone) txt(spec.phone, L, 190, { size: 24, color: 'rgba(255,255,255,.85)', align: 'left', dir: 'ltr' });
+          y = hh + 50;
+        } else {
+          txt(spec.title, R, 56, { size: 34, weight: 800, color: '#fff', maxW: 820 });
+          txt(spec.subtitle || '', L, 56, { size: 24, color: 'rgba(255,255,255,.9)', align: 'left', maxW: 320 });
+          y = hh + 40;
+        }
+      };
+      const ensure = h => {
+        if (y + h > PDF_H - 130) { newPage(false); return true; }
+        return false;
+      };
+
+      newPage(true);
+
+      // ----- جدول الملخص -----
+      const rows = spec.rows || [];
+      const rowH = 86;
+      rows.forEach((row, i) => {
+        ensure(rowH);
+        if (i % 2 === 0) { g.fillStyle = C.zebra; g.fillRect(L, y, R - L, rowH); }
+        txt(row.label, R - 26, y + rowH / 2, { size: 31, weight: 600, maxW: 640 });
+        txt(row.value, L + 26, y + rowH / 2, { size: 33, weight: 800, color: row.color || C.ink, align: 'left', dir: 'ltr' });
+        g.fillStyle = C.line; g.fillRect(L, y + rowH - 1, R - L, 2);
+        y += rowH;
+      });
+      y += 34;
+
+      // ----- الصافي -----
+      if (spec.net) {
+        ensure(150);
+        rrect(L, y, R - L, 120, 26, '#EEF2FF', C.accent, 3);
+        txt(spec.net.label, R - 34, y + 60, { size: 35, weight: 800, color: C.ink, maxW: 640 });
+        txt(spec.net.value, L + 34, y + 60, { size: 46, weight: 800, color: C.accent, align: 'left', dir: 'ltr' });
+        y += 120 + 56;
+      }
+
+      // ----- الأقسام (الكليان / العمليات) -----
+      if (spec.sectionTitle) {
+        ensure(150);
+        g.fillStyle = C.accent; g.fillRect(R - 10, y + 6, 10, 50);
+        txt(spec.sectionTitle, R - 30, y + 32, { size: 38, weight: 800, maxW: 760 });
+        if (spec.sectionCount != null) {
+          rrect(L, y + 10, 84, 44, 22, '#EEF2FF', null);
+          txt(String(spec.sectionCount), L + 42, y + 33, { size: 26, weight: 800, color: C.accent, align: 'center', dir: 'ltr' });
+        }
+        y += 90;
+      }
+      const lineH = 50;
+      (spec.blocks || []).forEach(b => {
+        const drawHead = cont => {
+          rrect(L, y, R - L, 112, 20, C.card, null);
+          txt(b.name + (cont ? '  (تابع)' : ''), R - 28, y + 38, { size: 34, weight: 800, maxW: R - L - 56 });
+          if (b.meta) txt(b.meta, R - 28, y + 82, { size: 24, color: C.muted, maxW: R - L - 56 });
+          y += 112 + 8;
+        };
+        ensure(112 + 8 + lineH);
+        drawHead(false);
+        (b.lines || []).forEach(ln => {
+          if (ensure(lineH + 6)) drawHead(true);
+          g.fillStyle = C.accent2; g.beginPath(); g.arc(R - 30, y + lineH / 2, 5, 0, Math.PI * 2); g.fill();
+          txt(ln, R - 52, y + lineH / 2, { size: 27, maxW: R - L - 90 });
+          g.fillStyle = C.line; g.fillRect(L + 20, y + lineH - 1, R - L - 40, 1.5);
+          y += lineH;
+        });
+        y += 30;
+      });
+      if (spec.footnote) {
+        ensure(80);
+        txt(spec.footnote, R, y + 20, { size: 24, color: C.muted, maxW: R - L });
+      }
+
+      // ----- التذييل -----
+      pages.forEach((p, i) => {
+        g = p.getContext('2d');
+        g.fillStyle = C.line; g.fillRect(L, PDF_H - 96, R - L, 2);
+        txt('IBRA 4FIL PRO', L, PDF_H - 58, { size: 24, weight: 700, color: C.muted, align: 'left', dir: 'ltr' });
+        txt(`صفحة ${i + 1} / ${pages.length}`, PDF_W / 2, PDF_H - 58, { size: 24, color: C.muted, align: 'center' });
+        txt(spec.dateText, R, PDF_H - 58, { size: 22, color: C.muted, align: 'right', dir: 'ltr' });
+      });
+
+      const jpegs = pages.map(p => {
+        const u = p.toDataURL('image/jpeg', 0.93);
+        const bin = atob(u.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { bytes, w: p.width, h: p.height };
+      });
+      return assemblePdfBlob(jpegs, spec.fileTitle || 'IBRA 4FIL PRO');
+    }
+
+    function assemblePdfBlob(jpegs, docTitle) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [];
+      let len = 0;
+      const push = d => { const u = typeof d === 'string' ? enc.encode(d) : d; chunks.push(u); len += u.length; };
+      const obj = (id, body) => { offsets[id] = len; push(`${id} 0 obj\n${body}\nendobj\n`); };
+      const n = jpegs.length;
+      const infoId = 3 + n * 3;
+      push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, `<< /Type /Pages /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>`);
+      const PW = 595.28, PH = 841.89;
+      jpegs.forEach((j, i) => {
+        const pageId = 3 + i * 3, contId = pageId + 1, imgId = pageId + 2;
+        obj(pageId, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contId} 0 R >>`);
+        const content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+        obj(contId, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+        offsets[imgId] = len;
+        push(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`);
+        push(j.bytes);
+        push('\nendstream\nendobj\n');
+      });
+      const safeTitle = String(docTitle).replace(/[^\x20-\x7E]/g, '').replace(/[()\\]/g, '') || 'IBRA 4FIL PRO';
+      obj(infoId, `<< /Title (${safeTitle}) /Producer (IBRA 4FIL PRO) /Creator (IBRA 4FIL PRO) >>`);
+      const xrefPos = len;
+      let xref = `xref\n0 ${infoId + 1}\n0000000000 65535 f \n`;
+      for (let id = 1; id <= infoId; id++) xref += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
+      push(xref);
+      push(`trailer\n<< /Size ${infoId + 1} /Root 1 0 R /Info ${infoId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    function pdfBlobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1] || '');
+        r.onerror = () => reject(r.error || new Error('read_failed'));
+        r.readAsDataURL(blob);
+      });
+    }
+
+    // مشاركة PDF: نافذة المشاركة ديال الهاتف (Capacitor) ← مشاركة المتصفح ← تحميل مباشر. ما كيفتحش الطابعة أبدا.
+    async function deliverPdf(blob, filename, title) {
+      const isCancel = e => /cancel|abort/i.test(String((e && (e.name + ' ' + e.message)) || e || ''));
+      const Cap = window.Capacitor;
+      const native = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
+      if (native && typeof Cap.registerPlugin === 'function') {
+        try {
+          const FS = Cap.registerPlugin('Filesystem');
+          const SH = Cap.registerPlugin('Share');
+          const data = await pdfBlobToBase64(blob);
+          const saved = await FS.writeFile({ path: filename, data, directory: 'CACHE', recursive: true });
+          await SH.share({ title, dialogTitle: title, url: saved.uri });
+          return 'shared';
+        } catch (e) {
+          if (isCancel(e)) return 'cancelled';
+          console.warn('native share failed', e);
+        }
+      }
+      try {
+        const file = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title });
+          return 'shared';
+        }
+      } catch (e) {
+        if (isCancel(e)) return 'cancelled';
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      return 'downloaded';
+    }
+
+    function pdfFileName(prefix) {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${prefix}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.pdf`;
     }
 
     pfileClose.addEventListener('click', closePartyFile);
@@ -16086,15 +16625,15 @@
       }
 
       if (activeTab === 'workshop') {
-        let totalIncomeAll = 0;
+        let totalServicesAll = 0;
         let incomeTxCount = 0;
         transactions.forEach(tx => {
-          if (tx.op === 'مدخول جديد' || tx.op === 'خلاص كريدي قديم') {
-            totalIncomeAll += (tx.cashFlow || 0);
+          if (tx.op === 'مدخول جديد') {
+            totalServicesAll += (tx.total || 0);
             incomeTxCount++;
           }
         });
-        const totalShare50 = totalIncomeAll * 0.5;
+        const totalShare50 = totalServicesAll * 0.5;
         const totalPaidWs = workshopPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
         const remainingWs = totalShare50 - totalPaidWs;
         const isPending = remainingWs > 0.009;
@@ -16177,7 +16716,7 @@
               <div class="setting-title" style="font-size:12.5px;">${editingPay ? t('ws_edit_pay_title', { name: esc(wsName) }) : t('ws_add_pay_title', { name: esc(wsName) })}</div>
               <div>
                 <label class="field-label" for="ws-pay-amt">${t("ws_amount_label", { cur: getCurrencyUnit() })}</label>
-                <input type="text" inputmode="none" class="input-box" id="ws-pay-amt" placeholder="00.00" value="${editingPay ? parseFloat(Number(toDisplayAmount(editingPay.amount)).toFixed(2)) : ''}" style="text-align:center;font-weight:800;font-size:16px;letter-spacing:.02em;">
+                <input type="text" inputmode="none" readonly autocomplete="off" class="input-box" id="ws-pay-amt" placeholder="00.00" value="${editingPay ? parseFloat(Number(toDisplayAmount(editingPay.amount)).toFixed(2)) : ''}" style="text-align:center;font-weight:800;font-size:16px;letter-spacing:.02em;">
                 <div class="calc-collapse" id="ws-calc-collapse" inert>
                   <div class="calc-collapse-inner">
                     <div class="calc-keypad" id="ws-entry-calc" aria-label="لوحة مفاتيح الأرقام">
@@ -16307,10 +16846,7 @@
                 if (typeof triggerStageParticles === 'function' && ctaEl) {
                   triggerStageParticles(ctaEl.getBoundingClientRect(), newForm.getBoundingClientRect(), { count: 38, duration: 480, el: newForm });
                 }
-                newForm.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
-                setTimeout(() => {
-                  newForm.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
-                }, 140);
+                newForm.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
               }
             });
           }
@@ -16360,6 +16896,8 @@
         const wsCalcSave = $('#ws-calc-save-btn', tabView);
         let wsCalcExpr = wsAmtInp ? wsAmtInp.value.trim() : '';
         let wsCalcFlashTimer = 0;
+        let wsCalcScrollTimer = 0;
+        let wsCalcOpenedAt = 0;
 
         const updateWsCalcStatus = () => {
           if (!wsCalcExprEl || !wsCalcResEl) return;
@@ -16371,7 +16909,7 @@
           if (!wsAmtInp) return false;
           const res = evalCalcExpr(wsCalcExpr);
           if (Number.isNaN(res)) {
-            if (commit) showToast(t('calc_invalid'), 'warn');
+            if (commit) showToast(t('calc_invalid'), 'warning');
             updateWsCalcStatus();
             return false;
           }
@@ -16388,6 +16926,7 @@
           wsCalcExpr = wsAmtInp.value.trim();
           updateWsCalcStatus();
           if (!wasOpen) {
+            wsCalcOpenedAt = performance.now();
             wsCalcCollapse.setAttribute('data-open', 'true');
             wsCalcCollapse.inert = false;
             const srcRect = wsAmtInp.getBoundingClientRect();
@@ -16395,11 +16934,14 @@
               if (typeof triggerStageParticles === 'function') {
                 triggerStageParticles(srcRect, wsEntryCalc.getBoundingClientRect(), { count: 40, duration: 520, el: wsAmtInp });
               }
-              const formEl = $('#ws-pay-form', tabView);
-              if (formEl) {
-                setTimeout(() => formEl.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' }), 210);
-              }
             });
+            // سكرول واحد فقط بعد ما تكمل أنيميشن فتح الحاسبة (بلا تضارب مع التركيز)
+            clearTimeout(wsCalcScrollTimer);
+            wsCalcScrollTimer = setTimeout(() => {
+              if (wsCalcCollapse.getAttribute('data-open') === 'true') {
+                wsEntryCalc.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+              }
+            }, 400);
           }
         };
         const closeWsCalc = (instant = false) => {
@@ -16421,7 +16963,7 @@
           });
         }
         [$('#ws-pay-note', tabView), wsDtTrigger].forEach(el => {
-          if (el) el.addEventListener('focus', () => closeWsCalc(false));
+          if (el) el.addEventListener('focus', () => { if (performance.now() - wsCalcOpenedAt < 700) return; closeWsCalc(false); });
         });
         if (wsCalcDismiss) {
           wsCalcDismiss.addEventListener('click', () => {
@@ -16564,9 +17106,14 @@
           });
         });
         $$('[data-del-ws]', tabView).forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const id = Number(btn.dataset.delWs);
             const target = workshopPayments.find(p => p.id === id);
+            if (!target) return;
+            const msg = target.txRefId
+              ? 'هاد الدفعة مرتبطة بمصروف مسجّل. واش بغيتي تحذفها ومعاها المصروف (غادي يمشي للمحذوفات)؟'
+              : 'واش بغيتي تحذف هاد الدفعة؟';
+            if (!(await askConfirm(msg))) return;
             workshopPayments = workshopPayments.filter(p => p.id !== id);
             saveWorkshopPayments();
             if (target && target.txRefId) {
@@ -16717,23 +17264,57 @@
           void pdfBtn.offsetWidth;
           pdfBtn.setAttribute('data-morph', '');
         };
-        pdfBtn.addEventListener('click', () => {
+        let reportPdfBlob = null;
+        const reportFileName = pdfFileName('IBRA4FIL-report');
+        const buildReportSpec = () => ({
+          title: t('report_brand'),
+          subtitle: periodName,
+          dateText: pdfDateText(),
+          fileTitle: 'IBRA 4FIL PRO Report',
+          rows: [
+            { label: t('report_gen_income'), value: formatMoney(generalIncome) },
+            { label: t('report_paid_cash'), value: formatMoney(paidCash), color: '#059669' },
+            { label: t('report_rec_credit'), value: formatMoney(recordedCredit), color: '#D97706' },
+            { label: t('report_debt_col'), value: formatMoney(debtCollected), color: '#0284C7' },
+            ...(is50Report ? [{ label: t('entry_my_share'), value: formatMoney(myShare), color: '#0891B2' }] : []),
+            { label: getExpenseDisplayLabel(), value: '- ' + formatMoney(expense), color: '#DC2626' }
+          ],
+          net: { label: t('kpi_net_100'), value: formatMoney(netRemaining) },
+          sectionTitle: t('report_clients_head'),
+          sectionCount: reportClients.length,
+          blocks: reportClients.map(rc => ({
+            name: rc.name,
+            meta: t('rep_client_meta', { services: formatMoney(rc.services), credit: formatMoney(rc.credit), paidOld: formatMoney(rc.paidOld) }),
+            lines: rc.items.map(it => `${it.op} — ${formatMoney(it.cashFlow || it.total)} (${pad2(it.date.getDate())}/${pad2(it.date.getMonth() + 1)})`)
+          }))
+        });
+        pdfBtn.addEventListener('click', async () => {
           const phase = pdfBtn.getAttribute('data-phase') || 'idle';
           if (phase === 'preparing' || phase === 'prepared') return;
           if (phase === 'share') {
-            showToast(t('rep_share_toast', { period: periodName }), 'purple');
-            try { window.print(); } catch {}
-            setTimeout(() => setPdfPhase('idle', t('report_pdf_btn')), 1200);
+            try {
+              const res = await deliverPdf(reportPdfBlob, reportFileName, 'IBRA 4FIL PRO — ' + periodName);
+              if (res === 'downloaded') showToast('تم تحميل ملف PDF', 'success');
+              else if (res === 'shared') showToast(t('rep_share_toast', { period: periodName }), 'purple');
+            } catch (e) {
+              console.warn(e);
+              showToast('تعذرت مشاركة الملف', 'warning');
+            }
+            setTimeout(() => setPdfPhase('idle', t('report_pdf_btn')), 900);
             return;
           }
           setPdfPhase('preparing', t('report_pdf_prep'));
-          setTimeout(() => {
+          try {
+            reportPdfBlob = await buildPdfBlob(buildReportSpec());
             setPdfPhase('prepared', t('report_pdf_done'));
             showToast(t('rep_ready_toast', { period: periodName }), 'success');
-            setTimeout(() => {
-              setPdfPhase('share', t('report_pdf_share'));
-            }, 1050);
-          }, 950);
+            setTimeout(() => setPdfPhase('share', t('report_pdf_share')), 900);
+          } catch (e) {
+            console.warn(e);
+            reportPdfBlob = null;
+            setPdfPhase('idle', t('report_pdf_btn'));
+            showToast('تعذر تجهيز ملف PDF', 'warning');
+          }
         });
         $$('.report-client-toggle', tabView).forEach(btn => {
           btn.addEventListener('click', () => {
@@ -18803,7 +19384,7 @@
     function applyCalcExprToInput(commit = false) {
       const res = evalCalcExpr(calcExpr);
       if (Number.isNaN(res)) {
-        if (commit) showToast(t('calc_invalid'), 'warn');
+        if (commit) showToast(t('calc_invalid'), 'warning');
         updateCalcStatus();
         return false;
       }
@@ -19338,7 +19919,7 @@
         kpi_collected: 'المستلم فعلياً من الكليان',
         kpi_collected_sub: 'التحصيلات الفعلية',
         kpi_clients_rem: 'الباقي عند الكليان',
-        kpi_clients_rem_sub: 'مستحقات غير محصلة',
+        kpi_clients_rem_sub: 'تراكمي • غير محصّل',
         recent_title: 'آخر العمليات',
         recent_all: 'عرض السجل',
         recent_empty_week: 'لا توجد عمليات هذا الأسبوع',
@@ -19883,7 +20464,7 @@
         kpi_collected: 'المحصّل فعلياً من العملاء',
         kpi_collected_sub: 'التحصيلات الفعلية',
         kpi_clients_rem: 'المتبقي لدى العملاء',
-        kpi_clients_rem_sub: 'مستحقات غير محصلة',
+        kpi_clients_rem_sub: 'تراكمي • غير محصّل',
         recent_title: 'آخر العمليات',
         recent_all: 'عرض السجل',
         recent_empty_week: 'لا توجد عمليات هذا الأسبوع',
@@ -21360,6 +21941,7 @@
               <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--c-cyan);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
             </div>
             <div class="setting-sub" dir="auto">${appSettings.backupConnected ? t('set_bkp_conn_stamp', { stamp: appSettings.lastBackupStamp }) : t('set_disconnected')}</div>
+            ${IBraDrive.diagHtml()}
             <div class="setsub-grid-3">
               <button type="button" class="setsub-btn-primary" id="bkp-now">${t('set_bkp_now')}</button>
               <button type="button" class="setsub-btn-ghost" id="bkp-restore">${t('set_bkp_restore')}</button>
@@ -21401,7 +21983,7 @@
               restoreFullBackupData(parsed);
               openSettingSubModal('backup');
               showToast(t('set_bkp_import_ok'), 'success');
-            } catch { showToast(t('set_bkp_read_err'), 'warning'); }
+            } catch (e) { IBraDrive.noteError(e); showToast(IBraDrive.lastErrorShort(), 'warning'); openSettingSubModal('backup'); }
             return;
           }
           backupJsonInput.value = ''; backupJsonInput.click();
@@ -21423,7 +22005,7 @@
             openSettingSubModal('backup');
             showToast('تربط حساب Google بنجاح', 'success');
             triggerAutoDriveSync();
-          } catch { showToast('ما تمّش الربط مع Google', 'warning'); }
+          } catch { showToast(IBraDrive.lastErrorShort(), 'warning'); openSettingSubModal('backup'); }
         });
         $('#bkp-export', setsubBody).addEventListener('click', () => { exportBackupFile(); });
         $('#bkp-import', setsubBody).addEventListener('click', () => { backupJsonInput.value = ''; backupJsonInput.click(); });
@@ -22377,7 +22959,7 @@
             await IBraDrive.connect();
             wizDraft.backupConnected = true;
             renderSetupWizardStep();
-          } catch { showToast('ما تمّش الربط مع Google', 'warning'); }
+          } catch { showToast(IBraDrive.lastErrorShort() + ' — تقدر تكمل وتربط من الإعدادات', 'warning'); }
         });
 
       } else if (wizStep === 4) {
