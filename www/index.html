@@ -17173,6 +17173,9 @@
 
       if (activeTab === 'report') {
         const periodName = getPeriodLabel(activePeriod);
+        const netLabelText = activePeriod === 'custom'
+          ? `الصافي المتبقي لي (${periodName})`
+          : `الصافي المتبقي لي ${periodNameAr(activePeriod)}`;
         let generalIncome = 0;
         let paidCash = 0;
         let recordedCredit = 0;
@@ -17250,7 +17253,7 @@
               </div>
             </div>
             <div class="report-net-pill">
-              <span class="report-net-label">${t("kpi_net_100")}</span>
+              <span class="report-net-label" style="min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden">${esc(netLabelText)}</span>
               <span class="report-row-val">${fmtHtml(netRemaining)}</span>
             </div>
           </div>
@@ -17290,6 +17293,7 @@
           </div>`;
 
         $('#report-period-btn', tabView).addEventListener('click', e => openPeriodDialog(e.currentTarget));
+        requestAnimationFrame(() => fitOneLine($('.report-net-label', tabView), 9));
         const pdfBtn = $('#report-pdf-btn', tabView);
         const pdfLabel = $('.report-pdf-label', pdfBtn);
         const setPdfPhase = (phase, text) => {
@@ -17315,7 +17319,7 @@
             ...(is50Report ? [{ label: t('entry_my_share'), value: formatMoney(myShare), color: '#0891B2' }] : []),
             { label: getExpenseDisplayLabel(), value: '- ' + formatMoney(expense), color: '#DC2626' }
           ],
-          net: { label: t('kpi_net_100'), value: formatMoney(netRemaining) },
+          net: { label: netLabelText, value: formatMoney(netRemaining) },
           sectionTitle: t('report_clients_head'),
           sectionCount: reportClients.length,
           blocks: reportClients.map(rc => ({
