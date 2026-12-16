@@ -15899,11 +15899,11 @@
             }] : []
           });
           const res = await deliverPdf(blob, pdfFileName('IBRA4FIL-statement'), party.name + ' — ' + periodName);
-          if (res === 'downloaded') showToast('تم تحميل ملف PDF', 'success');
+          if (res === 'downloaded') showToast('تم تحميل الملف. قائمة المشاركة كتخدم فالتطبيق (APK)', 'success');
           else if (res === 'shared') showToast(t('toast_pdf_ready'), 'success');
         } catch (e) {
           console.warn(e);
-          showToast('تعذر تجهيز ملف PDF', 'warning');
+          showToast('تعذر تجهيز/مشاركة PDF: ' + String(e && e.message || e).slice(0, 60), 'warning');
         } finally {
           pdfBtn.innerHTML = origHtml;
           delete pdfBtn.dataset.busy;
@@ -16110,17 +16110,33 @@
       const Cap = window.Capacitor;
       const native = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
       if (native && typeof Cap.registerPlugin === 'function') {
+        let lastErr = null;
         try {
           const FS = Cap.registerPlugin('Filesystem');
           const SH = Cap.registerPlugin('Share');
           const data = await pdfBlobToBase64(blob);
           const saved = await FS.writeFile({ path: filename, data, directory: 'CACHE', recursive: true });
-          await SH.share({ title, dialogTitle: title, url: saved.uri });
-          return 'shared';
+          try {
+            await SH.share({ title, dialogTitle: title, url: saved.uri });
+            return 'shared';
+          } catch (e1) {
+            if (isCancel(e1)) return 'cancelled';
+            try {
+              await SH.share({ title, dialogTitle: title, files: [saved.uri] });
+              return 'shared';
+            } catch (e2) {
+              if (isCancel(e2)) return 'cancelled';
+              lastErr = e2;
+            }
+          }
         } catch (e) {
           if (isCancel(e)) return 'cancelled';
-          console.warn('native share failed', e);
+          lastErr = e;
         }
+        console.warn('native share failed', lastErr);
+        const err = new Error(String((lastErr && (lastErr.message || lastErr.errorMessage)) || lastErr || 'native_share_failed'));
+        err.code = 'native_share_failed';
+        throw err;
       }
       try {
         const file = new File([blob], filename, { type: 'application/pdf' });
@@ -17294,11 +17310,11 @@
           if (phase === 'share') {
             try {
               const res = await deliverPdf(reportPdfBlob, reportFileName, 'IBRA 4FIL PRO — ' + periodName);
-              if (res === 'downloaded') showToast('تم تحميل ملف PDF', 'success');
+              if (res === 'downloaded') showToast('تم تحميل الملف. قائمة المشاركة كتخدم فالتطبيق (APK)', 'success');
               else if (res === 'shared') showToast(t('rep_share_toast', { period: periodName }), 'purple');
             } catch (e) {
               console.warn(e);
-              showToast('تعذرت مشاركة الملف', 'warning');
+              showToast('تعذرت المشاركة: ' + String(e && e.message || e).slice(0, 70), 'warning');
             }
             setTimeout(() => setPdfPhase('idle', t('report_pdf_btn')), 900);
             return;
