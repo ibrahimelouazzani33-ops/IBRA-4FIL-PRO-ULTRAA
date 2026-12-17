@@ -74,6 +74,87 @@ public class IbraDriveAuthPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void openAppSettings(final PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("open_failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void batteryStatus(final PluginCall call) {
+        boolean ignoring = true;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+                ignoring = pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+            }
+        } catch (Exception e) {
+            ignoring = false;
+        }
+        JSObject out = new JSObject();
+        out.put("ignoring", ignoring);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void openBatterySettings(final PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("open_failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void openAutoStart(final PluginCall call) {
+        String[][] targets = new String[][] {
+            {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+            {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+            {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+            {"com.asus.mobilemanager", "com.asus.mobilemanager.powersaver.PowerSaverSettings"},
+            {"com.transsion.phonemaster", "com.itel.autobootmanager.activity.AutoBootMgrActivity"}
+        };
+        for (int n = 0; n < targets.length; n++) {
+            try {
+                Intent i = new Intent();
+                i.setComponent(new android.content.ComponentName(targets[n][0], targets[n][1]));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                JSObject out = new JSObject();
+                out.put("opened", "oem");
+                call.resolve(out);
+                return;
+            } catch (Exception ignored) {
+                // try the next vendor screen
+            }
+        }
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            JSObject out = new JSObject();
+            out.put("opened", "app_settings");
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("open_failed: " + e.getMessage());
+        }
+    }
+
     private static void rejectWith(PluginCall call, Exception e) {
         int code = (e instanceof ApiException) ? ((ApiException) e).getStatusCode() : -1;
         call.reject("api_" + code + ": " + e.getMessage(), "api_" + code);
