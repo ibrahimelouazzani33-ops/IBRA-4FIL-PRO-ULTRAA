@@ -29,9 +29,6 @@ jobs:
       - name: Patch Android project (Drive plugin, permissions)
         run: bash scripts/patch-android.sh
 
-      - name: Generate icons
-        run: npx capacitor-assets generate --android
-
       - name: Sync web assets
         run: npx cap sync android
 
@@ -46,6 +43,14 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK signing key (must stay the same)
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$APKSIGNER" ]; then echo "apksigner not found, skipping check"; exit 0; fi
+          OUT=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk)
+          echo "$OUT"
+          echo "$OUT" | grep -qi "59485e698127bbab3fd13dea1d5a4417bdd8760e" || { echo "::error::APK SHA-1 is not the fixed one (59:48:5E:...)"; exit 1; }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
