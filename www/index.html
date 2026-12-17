@@ -11547,6 +11547,55 @@
   :root[data-tab-hidden] *, :root[data-tab-hidden] *::before, :root[data-tab-hidden] *::after { animation-play-state: paused !important; }
   [data-dimmed] svg, [data-dimmed] .kpi-sync-dot, [data-dimmed] .nav-sync-dot { animation-play-state: paused; }
 </style>
+<style id="ibra-lock-style">
+.ilk-root{--ilk-blue:#6D8BFF;--ilk-pink:#F472B6;--ilk-amber:#F59E0B;--ilk-teal:#22D3B7;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;color:#fff;direction:rtl;font-family:'Cairo','Almarai','Inter',system-ui,sans-serif;background-color:#0B0E17;background-image:radial-gradient(circle at 15% 15%,rgba(109,139,255,.12) 0%,transparent 40%),radial-gradient(circle at 85% 25%,rgba(34,211,183,.10) 0%,transparent 40%),radial-gradient(circle at 20% 85%,rgba(244,114,182,.10) 0%,transparent 45%),radial-gradient(circle at 80% 80%,rgba(245,158,11,.08) 0%,transparent 40%);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ilk-root.ilk-leave{opacity:0;transition:opacity .7s ease .2s;pointer-events:none}
+.ilk-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ilk-sym{position:absolute;font-family:'Inter',system-ui,sans-serif;font-weight:700;opacity:.7;animation:ilkFloat 8s ease-in-out infinite}
+@keyframes ilkFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(6deg)}}
+.ilk-wrap{position:relative;z-index:1;width:100%;max-width:350px;padding-top:44px;margin:auto}
+.ilk-badge-box{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3}
+.ilk-badge{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .3s ease;background:linear-gradient(135deg,var(--ilk-teal),var(--ilk-blue));box-shadow:0 0 25px rgba(34,211,183,.55),0 0 45px rgba(109,139,255,.4),inset 0 2px 6px rgba(255,255,255,.4)}
+.ilk-badge svg{width:40px;height:40px;color:#0B0E17}
+.ilk-badge.ilk-open{background:linear-gradient(135deg,var(--ilk-amber),var(--ilk-teal));box-shadow:0 0 35px rgba(245,158,11,.7),0 0 60px rgba(34,211,183,.55);transform:scale(1.1)}
+.ilk-card{position:relative;overflow:hidden;text-align:center;padding:64px 26px 30px;border-radius:36px;background:rgba(20,24,38,.72);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.09);box-shadow:0 25px 50px -12px rgba(0,0,0,.65)}
+.ilk-brand{margin-bottom:16px}
+.ilk-brand h1{margin:0;font-family:'Inter',system-ui,sans-serif;font-size:29px;font-weight:800;letter-spacing:.12em;line-height:1.2;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ilk-pro{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;padding:0 16px}
+.ilk-pro i{display:block;flex:1;height:2.5px;border-radius:99px;box-shadow:0 0 8px rgba(245,158,11,.7)}
+.ilk-pro i:first-child{background:linear-gradient(90deg,transparent,#F59E0B)}
+.ilk-pro i:last-child{background:linear-gradient(270deg,transparent,#F59E0B)}
+.ilk-pro b{font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.3em;color:#F59E0B;text-shadow:0 0 10px rgba(245,158,11,.6)}
+.ilk-prompt{margin:0 0 16px;font-size:15px;font-weight:600;color:rgba(255,255,255,.95)}
+.ilk-dots{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;direction:ltr}
+.ilk-dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--ilk-teal);background:transparent;box-shadow:0 0 8px rgba(34,211,183,.3);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.ilk-dot.filled{background:var(--ilk-teal);transform:scale(1.18);box-shadow:0 0 14px rgba(34,211,183,.85)}
+.ilk-dot.error{border-color:var(--ilk-pink);background:var(--ilk-pink);box-shadow:0 0 14px rgba(244,114,182,.9)}
+.ilk-dot.success{border-color:var(--ilk-amber);background:var(--ilk-amber);box-shadow:0 0 16px rgba(245,158,11,.9)}
+.ilk-shake{animation:ilkShake .4s ease-in-out}
+@keyframes ilkShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.ilk-status{margin:0 0 18px;min-height:22px;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ilk-pink);text-shadow:0 0 10px rgba(244,114,182,.35);transition:color .2s}
+.ilk-status.ok{color:var(--ilk-teal);text-shadow:0 0 12px rgba(34,211,183,.7)}
+.ilk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px;justify-items:center;max-width:280px;margin:0 auto;direction:ltr}
+.ilk-key{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:26px;font-weight:700;background:rgba(28,33,50,.75);border:1.8px solid transparent;outline:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .12s ease,background .15s ease,box-shadow .15s ease,opacity .2s}
+.ilk-key:active{transform:scale(.91);background:rgba(45,53,78,.9)}
+.ilk-key svg{width:32px;height:32px}
+.ilk-key.blue{border-color:rgba(109,139,255,.85);box-shadow:0 0 12px rgba(109,139,255,.25),inset 0 0 8px rgba(109,139,255,.15)}
+.ilk-key.teal{border-color:rgba(34,211,183,.85);box-shadow:0 0 12px rgba(34,211,183,.25),inset 0 0 8px rgba(34,211,183,.15)}
+.ilk-key.pink{border-color:rgba(244,114,182,.85);box-shadow:0 0 12px rgba(244,114,182,.25),inset 0 0 8px rgba(244,114,182,.15)}
+.ilk-key.blue:active{box-shadow:0 0 20px rgba(109,139,255,.6),inset 0 0 12px rgba(109,139,255,.35)}
+.ilk-key.teal:active{box-shadow:0 0 20px rgba(34,211,183,.6),inset 0 0 12px rgba(34,211,183,.35)}
+.ilk-key.pink:active{box-shadow:0 0 20px rgba(244,114,182,.6),inset 0 0 12px rgba(244,114,182,.35)}
+.ilk-key.dim{opacity:.4}
+.ilk-key.busy svg{animation:ilkPulse 1s ease-in-out infinite}
+@keyframes ilkPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.88)}}
+.ilk-cancel{margin:20px auto 0;display:block;padding:10px 26px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.85);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ilk-cancel:active{background:rgba(255,255,255,.08)}
+.ilk-wrap.ilk-gone{transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .65s ease,filter .75s ease;transform:scale(1.12) translateY(-18px);opacity:0;filter:blur(18px) brightness(1.4);pointer-events:none}
+.ilk-bg.ilk-gone{transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .8s ease,filter .9s ease;transform:scale(1.25);opacity:0;filter:blur(12px)}
+@media (max-height:700px){.ilk-wrap{padding-top:36px}.ilk-badge{width:72px;height:72px}.ilk-badge svg{width:34px;height:34px}.ilk-card{padding:54px 22px 22px}.ilk-brand{margin-bottom:10px}.ilk-brand h1{font-size:25px}.ilk-prompt{margin-bottom:10px}.ilk-status{margin-bottom:10px}.ilk-pad{gap:10px 18px}.ilk-key{width:62px;height:62px;font-size:23px}.ilk-key svg{width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.ilk-sym{animation:none}}
+</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -20648,6 +20697,26 @@
         pin_too_many: 'بزاف د المحاولات — عاود من بعد {sec} ثانية',
         pin_locked_30s: 'تم قفل المحاولات 30 ثانية',
         pin_wrong: 'الرمز غلط',
+        lock_prompt: 'دخل رمز القفل',
+        lock_bio_hint: 'استعمل البصمة ولا دخل الرمز',
+        lock_bio_reading: 'جاري قراءة البصمة...',
+        lock_bio_failed: 'البصمة ما خدماتش، دخل الرمز',
+        lock_bio_lockout: 'البصمة توقفات مؤقتا، دخل الرمز',
+        lock_bio_off: 'فعّل البصمة من الإعدادات ← الأمان',
+        lock_bio_na: 'البصمة ماشي متوفرة فهاد الجهاز',
+        lock_unlocked: 'تم فتح القفل بنجاح!',
+        lock_cancel: 'إلغاء',
+        lock_delete: 'حذف',
+        lock_bio_title: 'تأكيد البصمة',
+        lock_bio_sub: 'افتح IBRA 4FIL PRO',
+        lock_bio_neg: 'استعمل الرمز',
+        set_sec_bio_need_lock: 'فعّل القفل وحدد رمز PIN قبل البصمة',
+        set_sec_bio_none: 'ما كاينة حتى بصمة مسجلة فالهاتف — سجّلها من إعدادات الهاتف',
+        set_sec_bio_unavail: 'البصمة ماشي متوفرة فهاد الجهاز',
+        set_sec_bio_cancel: 'تلغات العملية — البصمة ما تفعلاتش',
+        set_sec_bio_fail: 'ما قدرناش نتأكدو من البصمة',
+        set_sec_bio_ready: 'البصمة جاهزة — اضغط حفظ التعديلات',
+        set_sec_bio_confirm: 'أكّد بصمتك باش تفعّل القفل بالبصمة',
         // Settings Subtexts & Submodals
         set_sub_pal: 'لوحة الألوان: {name}',
         set_sub_sys: 'حسب النظام ({mode})',
@@ -20744,7 +20813,7 @@
         set_sec_del_sub: 'كيطلب الرمز ولا البصمة قبل ما تمسح ولا تعدل أي عملية',
         set_sec_note: 'إلا نسيتي الرمز ما غاديش تقدر تدخل غير بمسح داتا التطبيق. فعّل النسخ الاحتياطي قبل ما تفعل القفل.',
         set_sec_need_pin: 'حدّد رمز PIN (4 أرقام) أولاً',
-        set_sec_no_bio: 'البصمة ماشي متوفرة فنسخة الويب دابا — استعمل رمز PIN',
+        set_sec_no_bio: 'البصمة كتخدم غير فتطبيق الهاتف (APK) — استعمل رمز PIN',
         set_sec_pin_4: 'رمز PIN لازم يكون 4 أرقام',
         set_sec_pin_ready: 'تم تجهيز رمز PIN — اضغط حفظ التعديلات للتطبيق',
         set_bkp_google: 'حساب Google والنسخ التلقائي',
@@ -21200,6 +21269,26 @@
         pin_too_many: 'محاولات كثيرة — حاول بعد {sec} ثانية',
         pin_locked_30s: 'تم إيقاف المحاولات لمدة 30 ثانية',
         pin_wrong: 'الرمز غير صحيح',
+        lock_prompt: 'أدخل رمز القفل',
+        lock_bio_hint: 'استخدم البصمة أو أدخل الرمز',
+        lock_bio_reading: 'جارٍ قراءة البصمة...',
+        lock_bio_failed: 'فشلت البصمة، أدخل الرمز',
+        lock_bio_lockout: 'البصمة موقوفة مؤقتاً، أدخل الرمز',
+        lock_bio_off: 'فعّل البصمة من الإعدادات ← الأمان',
+        lock_bio_na: 'البصمة غير متوفرة على هذا الجهاز',
+        lock_unlocked: 'تم فتح القفل بنجاح!',
+        lock_cancel: 'إلغاء',
+        lock_delete: 'حذف',
+        lock_bio_title: 'تأكيد البصمة',
+        lock_bio_sub: 'افتح IBRA 4FIL PRO',
+        lock_bio_neg: 'استخدم الرمز',
+        set_sec_bio_need_lock: 'فعّل القفل وحدد رمز PIN قبل تفعيل البصمة',
+        set_sec_bio_none: 'لا توجد بصمة مسجلة في الهاتف — سجّلها من إعدادات الهاتف',
+        set_sec_bio_unavail: 'البصمة غير متوفرة على هذا الجهاز',
+        set_sec_bio_cancel: 'تم إلغاء العملية — لم تُفعَّل البصمة',
+        set_sec_bio_fail: 'تعذر التحقق من البصمة',
+        set_sec_bio_ready: 'البصمة جاهزة — اضغط حفظ التعديلات',
+        set_sec_bio_confirm: 'أكّد بصمتك لتفعيل القفل بالبصمة',
         set_sub_pal: 'لوحة الألوان: {name}',
         set_sub_sys: 'حسب النظام ({mode})',
         set_sub_light: 'الوضع النهاري • الألوان، الخلفية، الشفافية',
@@ -21295,7 +21384,7 @@
         set_sec_del_sub: 'يطلب الرمز أو البصمة قبل حذف أو تعديل أي عملية',
         set_sec_note: 'إذا نسيت الرمز فلن تتمكن من الدخول إلا بمسح بيانات التطبيق. فعّل النسخ الاحتياطي قبل تفعيل القفل.',
         set_sec_need_pin: 'حدد رمز PIN (4 أرقام) أولاً',
-        set_sec_no_bio: 'البصمة غير متوفرة في نسخة الويب حالياً — استخدم رمز PIN',
+        set_sec_no_bio: 'البصمة تعمل فقط داخل تطبيق الهاتف (APK) — استخدم رمز PIN',
         set_sec_pin_4: 'يجب أن يتكون رمز PIN من 4 أرقام',
         set_sec_pin_ready: 'تم تجهيز رمز PIN — اضغط حفظ التعديلات للتطبيق',
         set_bkp_google: 'حساب Google والنسخ التلقائي',
@@ -21652,7 +21741,7 @@
         appSettings.pinCode = (/^\d{4}$/.test(p) && p !== '1234') ? hashPin(p) : '';
       }
       if (!hasPin()) appSettings.lockEnabled = false;
-      appSettings.biometricEnabled = false;
+      if (!pinEnforced()) appSettings.biometricEnabled = false;
       appSettings.backupConnected = !!(IBraDrive.enabled() && IBraDrive.isLinked());
       persistAppSettings();
     })();
@@ -21681,42 +21770,163 @@
         setTimeout(() => no.focus(), 30);
       });
     }
+    // ============ البصمة الحقيقية (BiometricPrompt عبر الإضافة الأصلية) ============
+    const IbraBio = (() => {
+      const P = () => (capIsNative() ? capPlugin('IbraDriveAuth') : null);
+      async function status() {
+        const p = P();
+        if (!p) return { available: false, status: 'no_native' };
+        try {
+          const r = await p.biometricStatus();
+          return { available: !!(r && r.available), status: (r && r.status) || 'unknown' };
+        } catch (e) { return { available: false, status: 'error' }; }
+      }
+      async function authenticate(opts = {}) {
+        const p = P();
+        if (!p) return { ok: false, reason: 'no_native' };
+        try {
+          await p.biometricAuth({
+            title: opts.title || t('lock_bio_title'),
+            subtitle: opts.subtitle || t('lock_bio_sub'),
+            negative: opts.negative || t('lock_bio_neg')
+          });
+          return { ok: true };
+        } catch (e) {
+          const raw = String((e && (e.code || '')) + ' ' + ((e && e.message) || e));
+          const m = /bio_(?:error_)?(\d+)/.exec(raw);
+          const n = m ? Number(m[1]) : 0;
+          return { ok: false, cancelled: [5, 10, 13].includes(n), lockout: [7, 9].includes(n), code: n, message: raw };
+        }
+      }
+      return { status, authenticate };
+    })();
+
     let pinOverlayEl = null;
     function askPin(cancelable) {
       return new Promise(resolve => {
         if (pinOverlayEl) { resolve(false); return; }
+        const SYMS = [['+', 'top:12%;left:10%;color:#F472B6;font-size:24px;animation-delay:0s'], ['π', 'top:18%;right:12%;color:#22D3B7;font-size:30px;animation-delay:1.5s'], ['∑', 'top:35%;left:6%;color:#6D8BFF;font-size:24px;animation-delay:2.2s'], ['×', 'top:48%;right:7%;color:#F59E0B;font-size:20px;animation-delay:.8s'], ['∞', 'bottom:18%;left:14%;color:#22D3B7;font-size:30px;animation-delay:3s'], ['÷', 'bottom:14%;right:14%;color:#F472B6;font-size:24px;animation-delay:1.2s'], ['○', 'bottom:8%;left:45%;color:#6D8BFF;font-size:20px;animation-delay:2.7s']];
+        const KEYS = [['1', 'blue'], ['2', 'teal'], ['3', 'pink'], ['4', 'pink'], ['5', 'blue'], ['6', 'teal'], ['7', 'blue'], ['8', 'teal'], ['9', 'pink']];
         const ov = document.createElement('div');
         pinOverlayEl = ov;
+        ov.className = 'ilk-root';
         ov.setAttribute('role', 'dialog');
         ov.setAttribute('aria-modal', 'true');
+        ov.setAttribute('aria-label', t('lock_prompt'));
         ov.dir = 'rtl';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit;color:#fff;';
-        ov.innerHTML = '<form autocomplete="off" style="width:min(320px,100%);text-align:center;display:grid;gap:14px;">' +
-          '<div style="font-size:18px;font-weight:800;">' + t('pin_enter_title') + '</div>' +
-          '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="رمز PIN" style="text-align:center;font-size:28px;letter-spacing:12px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;outline:none;" />' +
-          '<div data-msg aria-live="polite" style="min-height:18px;font-size:13px;color:#ff8a8a;"></div>' +
-          '<button type="submit" style="padding:12px;border-radius:14px;border:0;background:#6D8BFF;color:#fff;font-weight:800;font-size:15px;">' + t('pin_unlock') + '</button>' +
-          (cancelable ? '<button type="button" data-cancel style="padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:14px;">' + t('cancel_btn') + '</button>' : '') +
-          '</form>';
+        ov.innerHTML =
+          '<div class="ilk-bg" aria-hidden="true">' + SYMS.map(s => `<span class="ilk-sym" style="${s[1]}">${s[0]}</span>`).join('') + '</div>' +
+          '<div class="ilk-wrap">' +
+            '<div class="ilk-badge-box"><div class="ilk-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path data-shackle d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div></div>' +
+            '<div class="ilk-card">' +
+              '<div class="ilk-brand"><h1>IBRA 4FIL</h1><div class="ilk-pro"><i></i><b>PRO</b><i></i></div></div>' +
+              `<p class="ilk-prompt">${t('lock_prompt')}</p>` +
+              '<div class="ilk-dots" data-dots>' + '<span class="ilk-dot"></span>'.repeat(4) + '</div>' +
+              '<p class="ilk-status" data-status aria-live="polite"></p>' +
+              '<div class="ilk-pad">' +
+                KEYS.map(k => `<button type="button" class="ilk-key ${k[1]}" data-k="${k[0]}">${k[0]}</button>`).join('') +
+                `<button type="button" class="ilk-key teal" data-fp aria-label="${t('lock_bio_title')}"><svg viewBox="0 0 24 24" fill="none" stroke="#22D3B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg></button>` +
+                '<button type="button" class="ilk-key pink" data-k="0">0</button>' +
+                `<button type="button" class="ilk-key blue" data-del aria-label="${t('lock_delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="#6D8BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>` +
+              '</div>' +
+              (cancelable ? `<button type="button" class="ilk-cancel" data-cancel>${t('lock_cancel')}</button>` : '') +
+            '</div>' +
+          '</div>';
         document.body.appendChild(ov);
-        const input = ov.querySelector('input');
-        const msg = ov.querySelector('[data-msg]');
-        const done = ok => { ov.remove(); pinOverlayEl = null; resolve(ok); };
-        let fails = 0;
+
+        const wrap = ov.querySelector('.ilk-wrap');
+        const bg = ov.querySelector('.ilk-bg');
+        const dotsBox = ov.querySelector('[data-dots]');
+        const dots = Array.from(ov.querySelectorAll('.ilk-dot'));
+        const status = ov.querySelector('[data-status]');
+        const badge = ov.querySelector('.ilk-badge');
+        const shackle = ov.querySelector('[data-shackle]');
+        const fp = ov.querySelector('[data-fp]');
+        let code = '', busy = false, unlocked = false, fails = 0, bioAvail = false, closed = false;
+        const bioOn = !!appSettings.biometricEnabled;
+
+        const say = (msg, ok) => { status.textContent = msg || ''; status.classList.toggle('ok', !!ok); };
+        const paint = () => dots.forEach((d, i) => { d.className = 'ilk-dot' + (i < code.length ? ' filled' : ''); });
+        const shake = () => { dotsBox.classList.remove('ilk-shake'); void dotsBox.offsetWidth; dotsBox.classList.add('ilk-shake'); };
+
+        const finish = ok => {
+          if (closed) return;
+          closed = true;
+          pinOverlayEl = null;
+          window.removeEventListener('keydown', onKey, true);
+          resolve(ok);
+        };
+        const unlock = () => {
+          if (unlocked) return;
+          unlocked = true; busy = true;
+          dots.forEach(d => { d.className = 'ilk-dot success'; });
+          say(t('lock_unlocked'), true);
+          if (shackle) shackle.setAttribute('d', 'M7 11V7a5 5 0 0 1 9.9-1');
+          badge.classList.add('ilk-open');
+          try { if (navigator.vibrate) navigator.vibrate(18); } catch {}
+          setTimeout(() => { wrap.classList.add('ilk-gone'); bg.classList.add('ilk-gone'); ov.classList.add('ilk-leave'); }, 220);
+          setTimeout(() => finish(true), 320);
+          setTimeout(() => ov.remove(), 1100);
+        };
+        const wrong = msg => {
+          dots.forEach(d => { d.className = 'ilk-dot error'; });
+          shake();
+          say(msg, false);
+          try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch {}
+          setTimeout(() => { code = ''; paint(); busy = false; }, 650);
+        };
         const attempt = () => {
           const until = Number(localStorage.getItem('ibra4fil_pin_lock_until') || 0);
-          if (Date.now() < until) { msg.textContent = t('pin_too_many', { sec: Math.ceil((until - Date.now()) / 1000) }); input.value = ''; return; }
-          if (checkPin(input.value, appSettings.pinCode)) { try { localStorage.removeItem('ibra4fil_pin_lock_until'); } catch {} done(true); return; }
-          fails++; input.value = '';
-          if (fails >= 5) { fails = 0; try { localStorage.setItem('ibra4fil_pin_lock_until', String(Date.now() + 30000)); } catch {} msg.textContent = t('pin_too_many', { sec: 30 }); }
-          else msg.textContent = t('pin_wrong');
+          if (Date.now() < until) { wrong(t('pin_too_many', { sec: Math.ceil((until - Date.now()) / 1000) })); return; }
+          if (checkPin(code, appSettings.pinCode)) { try { localStorage.removeItem('ibra4fil_pin_lock_until'); } catch {} unlock(); return; }
+          fails++;
+          if (fails >= 5) { fails = 0; try { localStorage.setItem('ibra4fil_pin_lock_until', String(Date.now() + 30000)); } catch {} wrong(t('pin_too_many', { sec: 30 })); }
+          else wrong(t('pin_wrong'));
         };
-        ov.querySelector('form').addEventListener('submit', e => { e.preventDefault(); attempt(); });
-        input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); if (input.value.length === 4) attempt(); });
+        const press = d => {
+          if (busy || unlocked || code.length >= 4) return;
+          code += d; paint();
+          if (code.length === 4) { busy = true; setTimeout(attempt, 160); }
+        };
+        const del = () => { if (busy || unlocked || !code.length) return; code = code.slice(0, -1); paint(); };
+
+        const tryBio = async () => {
+          if (busy || unlocked) return;
+          if (!bioOn) { say(t('lock_bio_off'), false); return; }
+          if (!bioAvail) { say(t('lock_bio_na'), false); return; }
+          busy = true; fp.classList.add('busy'); say(t('lock_bio_reading'), true);
+          const r = await IbraBio.authenticate();
+          fp.classList.remove('busy');
+          if (unlocked || closed) return;
+          if (r.ok) { busy = false; unlock(); return; }
+          busy = false;
+          if (r.cancelled) say(t('lock_bio_hint'), true);
+          else { shake(); say(r.lockout ? t('lock_bio_lockout') : t('lock_bio_failed'), false); }
+        };
+
+        ov.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => press(b.dataset.k)));
+        ov.querySelector('[data-del]').addEventListener('click', del);
+        fp.addEventListener('click', tryBio);
         const cancelBtn = ov.querySelector('[data-cancel]');
-        if (cancelBtn) cancelBtn.addEventListener('click', () => done(false));
-        if (cancelable) ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } });
-        setTimeout(() => input.focus(), 30);
+        if (cancelBtn) cancelBtn.addEventListener('click', () => { if (unlocked) return; closed = true; pinOverlayEl = null; window.removeEventListener('keydown', onKey, true); ov.remove(); resolve(false); });
+        function onKey(e) {
+          if (closed || unlocked) return;
+          if (e.key >= '0' && e.key <= '9') { e.preventDefault(); press(e.key); }
+          else if (e.key === 'Backspace') { e.preventDefault(); del(); }
+          else if (e.key === 'Escape' && cancelable && cancelBtn) { e.preventDefault(); e.stopPropagation(); cancelBtn.click(); }
+        }
+        window.addEventListener('keydown', onKey, true);
+
+        // حالة زر البصمة + فتح تلقائي بالبصمة إلا كانت مفعّلة
+        if (!bioOn) fp.classList.add('dim');
+        IbraBio.status().then(s => {
+          bioAvail = !!s.available;
+          if (!bioAvail) fp.classList.add('dim');
+          if (bioOn && bioAvail && !closed && !unlocked) {
+            say(t('lock_bio_hint'), true);
+            setTimeout(tryBio, 450);
+          }
+        }).catch(() => {});
       });
     }
     function requirePin() {
@@ -22357,10 +22567,20 @@
         $('#sec-lock-toggle', setsubBody).addEventListener('click', () => {
           if (!draft.lockEnabled && !PIN_FORMAT.test(String(draft.pinCode || ''))) return showToast(t('set_sec_need_pin'), 'warning');
           draft.lockEnabled = !draft.lockEnabled;
+          if (!draft.lockEnabled) draft.biometricEnabled = false;
           openSettingSubModal('security', true);
         });
-        $('#sec-bio-toggle', setsubBody).addEventListener('click', () => {
-          showToast(t('set_sec_no_bio'), 'info');
+        $('#sec-bio-toggle', setsubBody).addEventListener('click', async () => {
+          if (draft.biometricEnabled) { draft.biometricEnabled = false; openSettingSubModal('security', true); return; }
+          if (!capIsNative()) return showToast(t('set_sec_no_bio'), 'info');
+          if (!draft.lockEnabled || !PIN_FORMAT.test(String(draft.pinCode || ''))) return showToast(t('set_sec_bio_need_lock'), 'warning');
+          const st = await IbraBio.status();
+          if (!st.available) return showToast(st.status === 'none_enrolled' ? t('set_sec_bio_none') : t('set_sec_bio_unavail'), 'warning');
+          const r = await IbraBio.authenticate({ title: t('set_sec_bio_confirm') });
+          if (!r.ok) return showToast(r.cancelled ? t('set_sec_bio_cancel') : t('set_sec_bio_fail'), 'warning');
+          draft.biometricEnabled = true;
+          openSettingSubModal('security', true);
+          showToast(t('set_sec_bio_ready'), 'success');
         });
         $('#tog-prot', setsubBody).addEventListener('click', () => {
           draft.protectDeleteEdit = !draft.protectDeleteEdit;
