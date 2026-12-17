@@ -53,6 +53,27 @@ public class IbraDriveAuthPlugin extends Plugin {
                 .addOnFailureListener(e -> rejectWith(call, e));
     }
 
+    @PluginMethod
+    public void appInfo(final PluginCall call) {
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager()
+                    .getPackageInfo(getContext().getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);
+            byte[] sig = pi.signatures[0].toByteArray();
+            byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(sig);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < d.length; i++) {
+                if (i > 0) sb.append(':');
+                sb.append(String.format("%02X", d[i]));
+            }
+            JSObject out = new JSObject();
+            out.put("package", getContext().getPackageName());
+            out.put("sha1", sb.toString());
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("appinfo_failed: " + e.getMessage());
+        }
+    }
+
     private static void rejectWith(PluginCall call, Exception e) {
         int code = (e instanceof ApiException) ? ((ApiException) e).getStatusCode() : -1;
         call.reject("api_" + code + ": " + e.getMessage(), "api_" + code);
