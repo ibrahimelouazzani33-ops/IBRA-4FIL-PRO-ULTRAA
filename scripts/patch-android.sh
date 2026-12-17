@@ -15,6 +15,11 @@ if ! grep -q "play-services-auth" "$GRADLE"; then
   sed -i '/^dependencies {/a\    implementation "com.google.android.gms:play-services-auth:21.2.0"' "$GRADLE"
 fi
 
+# البصمة الحقيقية (BiometricPrompt)
+if ! grep -q "androidx.biometric" "$GRADLE"; then
+  sed -i '/^dependencies {/a\    implementation "androidx.biometric:biometric:1.1.0"' "$GRADLE"
+fi
+
 # مفتاح توقيع ثابت: نفس SHA-1 مع كل تحديث (59:48:5E:69:81:27:BB:AB:3F:D1:3D:EA:1D:5A:44:17:BD:D8:76:0E)
 if ! grep -q "ibra-fixed-signing" "$GRADLE"; then
 cat >> "$GRADLE" <<'GRADLE_EOF'
@@ -44,6 +49,11 @@ if [ -f overlay/icons.zip ]; then
   echo "launcher icons installed"
 else
   echo "WARNING: overlay/icons.zip not found, default icon kept"
+fi
+
+# permission البصمة
+if ! grep -q "USE_BIOMETRIC" "$MANIFEST"; then
+  sed -i 's#<application#<uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <application#' "$MANIFEST"
 fi
 
 # permissions for local notifications / alarms
