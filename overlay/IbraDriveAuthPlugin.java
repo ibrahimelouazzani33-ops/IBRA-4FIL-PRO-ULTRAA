@@ -155,6 +155,78 @@ public class IbraDriveAuthPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void biometricStatus(final PluginCall call) {
+        JSObject out = new JSObject();
+        try {
+            int r = androidx.biometric.BiometricManager.from(getContext())
+                    .canAuthenticate(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK);
+            String s;
+            if (r == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) {
+                s = "available";
+            } else if (r == androidx.biometric.BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
+                s = "none_enrolled";
+            } else if (r == androidx.biometric.BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) {
+                s = "no_hardware";
+            } else if (r == androidx.biometric.BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE) {
+                s = "hw_unavailable";
+            } else {
+                s = "unavailable_" + r;
+            }
+            out.put("status", s);
+            out.put("available", r == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS);
+        } catch (Throwable e) {
+            out.put("status", "error");
+            out.put("available", false);
+            out.put("error", String.valueOf(e.getMessage()));
+        }
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void biometricAuth(final PluginCall call) {
+        final String title = call.getString("title", "IBRA 4FIL PRO");
+        final String subtitle = call.getString("subtitle", "");
+        final String negative = call.getString("negative", "Cancel");
+        final androidx.appcompat.app.AppCompatActivity act = getActivity();
+        if (act == null) {
+            call.reject("bio_no_activity");
+            return;
+        }
+        act.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    java.util.concurrent.Executor executor = androidx.core.content.ContextCompat.getMainExecutor(act);
+                    androidx.biometric.BiometricPrompt prompt = new androidx.biometric.BiometricPrompt(act, executor,
+                            new androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                                @Override
+                                public void onAuthenticationSucceeded(androidx.biometric.BiometricPrompt.AuthenticationResult result) {
+                                    JSObject out = new JSObject();
+                                    out.put("ok", true);
+                                    call.resolve(out);
+                                }
+
+                                @Override
+                                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                    call.reject("bio_error_" + errorCode + ": " + errString, "bio_" + errorCode);
+                                }
+                            });
+                    androidx.biometric.BiometricPrompt.PromptInfo.Builder builder = new androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+                            .setTitle(title)
+                            .setNegativeButtonText(negative)
+                            .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK);
+                    if (subtitle != null && subtitle.length() > 0) {
+                        builder.setSubtitle(subtitle);
+                    }
+                    prompt.authenticate(builder.build());
+                } catch (Throwable e) {
+                    call.reject("bio_exception: " + e.getMessage());
+                }
+            }
+        });
+    }
+
     private static void rejectWith(PluginCall call, Exception e) {
         int code = (e instanceof ApiException) ? ((ApiException) e).getStatusCode() : -1;
         call.reject("api_" + code + ": " + e.getMessage(), "api_" + code);
