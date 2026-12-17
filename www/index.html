@@ -13009,6 +13009,285 @@
       if (!skipAutoSync && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('schedule');
     }
 
+    // ============ مكتبة الإشعارات + محرك التذكيرات الحقيقي ============
+    const NOTIF_LIB = {
+      darija: {
+        services: [
+          'متنساش تقيد شنو خدمتي اليوم 🧵',
+          'دقيقة وحدة كافية باش تسجل خدمات اليوم!',
+          'واش سجلتي جميع الخدمات اللي خدمتي اليوم؟',
+          'خدمتك عندها قيمة، متخليش شي خدمة بلا تسجيل.',
+          'نهارك قرب يسالي، راجع شنو خدمتي اليوم.',
+          'متخليش خدمات اليوم حتى لغدا، سجلها دابا.',
+          'سجل خدمتك أول بأول باش تبقى حساباتك مضبوطة.',
+          'واش باقي شي خدمة ما دخلتيهاش للتطبيق؟',
+          'دقيقة من وقتك توفر عليك صداع الحسابات.',
+          'خلي كل خدمة مسجلة وكل حساب واضح.'
+        ],
+        deliveries: [
+          '🔔 عندك طلبية خاصها تكون واجدة قبل موعد التسليم!',
+          'واش وجدتي البياسة ديال الزبون؟',
+          '⏳ موعد التسليم قرب، متنساش تراجع الطلبية.',
+          'عندك طلبية موعد تسليمها اليوم!',
+          '🚨 كاينة طلبية تجاوزات موعد التسليم، خاصك تراجعها.',
+          'متنساش تجهز الجلابة قبل ما يجي موعد التسليم.',
+          'راجع الطلبيات اللي قرب موعدها باش متفوتك حتى وحدة.',
+          'باقي وقت على التسليم، استغل الوقت ووجد خدمتك.',
+          'اليوم موعد تسليم طلبية، واش كلشي واجد؟',
+          'تنظيم المواعيد كيساعدك تسلم خدمتك فالوقت.'
+        ],
+        accounts: [
+          '💰 واش سجلتي جميع المداخيل ديال اليوم؟',
+          'متنساش تقيد المصاريف باش يبقى حسابك مضبوط.',
+          'واش راجعتي الحسابات ديالك اليوم؟',
+          'كاين شي كريدي باقي عند الكليان؟ راجع المستحقات ديالك.',
+          'سجل كل مدخول وكل مصروف باش تعرف الوضعية المالية ديالك.',
+          'متخليش حتى عملية مالية بلا تسجيل.',
+          'راجع الديون والمستحقات وخلي حساباتك واضحة.',
+          'الحسابات المنظمة كتخليك عارف فين كتمشي فلوسك.',
+          'واش سجلتي الدفعات اللي توصلتي بها اليوم؟',
+          'خذ دقيقة وراجع العمليات المالية ديالك.'
+        ],
+        eod: [
+          '🌙 نهارك قرب يسالي، واش سجلتي جميع الخدمات؟',
+          'قبل ما ترتاح، راجع حسابات اليوم.',
+          'واش تأكدتي أن جميع المداخيل والمصاريف تسجلات؟',
+          'خصص دقيقة باش تسد نهارك بحسابات منظمة.',
+          'متنساش تراجع سجل العمليات قبل نهاية اليوم.',
+          'كلشي مسجل؟ ممتاز، نهار موفق!',
+          'راجع خدماتك وطلبياتك وخلي كلشي مرتب.',
+          'نهار منظم كيبدا وينتهي بحسابات واضحة.'
+        ],
+        motivation: [
+          '💜 التنظيم اليوم هو راحة البال غدا.',
+          'خدمتك تستاهل التنظيم، وحساباتك تستاهل الدقة.',
+          '🧵 ركز على الصنعة وخلي الحسابات منظمة.',
+          'خطوة صغيرة كل نهار كتفرق بزاف فتنظيم مشروعك.',
+          'خدم بذكاء، نظم وقتك، وطور مشروعك.',
+          'النجاح فالصنعة محتاج حتى التنظيم والتخطيط.',
+          'كل عملية مسجلة كتقربك من تحكم أفضل فمشروعك.',
+          'خلي خدمتك منظمة وحساباتك واضحة.'
+        ],
+        confirm: {
+          svc: '✅ تسجلات الخدمة بنجاح!',
+          pay: 'تم تسجيل الدفعة بنجاح.',
+          upd: '💜 تم تحديث حساباتك بنجاح.',
+          order: 'تسجلات الطلبية الجديدة بنجاح.',
+          exp: 'تم تسجيل المصروف بنجاح.',
+          due: 'تمت إضافة موعد التسليم بنجاح.',
+          all: 'ممتاز! جميع المعلومات تسجلات بنجاح.'
+        }
+      },
+      ar: {
+        services: [
+          'لا تنسَ تسجيل ما أنجزته اليوم 🧵',
+          'دقيقة واحدة تكفي لتسجيل خدمات اليوم!',
+          'هل سجّلت جميع الخدمات التي أنجزتها اليوم؟',
+          'لعملك قيمة، فلا تترك أي خدمة دون تسجيل.',
+          'يوم عملك يقترب من نهايته، راجع ما أنجزته اليوم.',
+          'لا تؤجّل تسجيل خدمات اليوم إلى الغد، سجّلها الآن.',
+          'سجّل خدماتك أولاً بأول لتبقى حساباتك دقيقة.',
+          'هل بقيت خدمة لم تُدخلها في التطبيق؟',
+          'دقيقة من وقتك توفّر عليك عناء الحسابات.',
+          'اجعل كل خدمة مسجّلة وكل حساب واضحاً.'
+        ],
+        deliveries: [
+          '🔔 لديك طلبية يجب أن تكون جاهزة قبل موعد التسليم!',
+          'هل جهّزت قطعة الزبون؟',
+          '⏳ اقترب موعد التسليم، لا تنسَ مراجعة الطلبية.',
+          'لديك طلبية موعد تسليمها اليوم!',
+          '🚨 هناك طلبية تجاوزت موعد التسليم، يجب مراجعتها.',
+          'لا تنسَ تجهيز الجلابة قبل حلول موعد التسليم.',
+          'راجع الطلبيات التي اقترب موعدها حتى لا يفوتك أي منها.',
+          'ما زال هناك وقت قبل التسليم، استغلّه وأنجز عملك.',
+          'اليوم موعد تسليم طلبية، هل كل شيء جاهز؟',
+          'تنظيم المواعيد يساعدك على تسليم عملك في وقته.'
+        ],
+        accounts: [
+          '💰 هل سجّلت جميع مداخيل اليوم؟',
+          'لا تنسَ تسجيل المصاريف ليبقى حسابك مضبوطاً.',
+          'هل راجعت حساباتك اليوم؟',
+          'هل بقي كريدي عند الزبائن؟ راجع مستحقاتك.',
+          'سجّل كل مدخول وكل مصروف لتعرف وضعك المالي.',
+          'لا تترك أي عملية مالية دون تسجيل.',
+          'راجع الديون والمستحقات وأبقِ حساباتك واضحة.',
+          'الحسابات المنظمة تجعلك تعرف وجهة أموالك.',
+          'هل سجّلت الدفعات التي استلمتها اليوم؟',
+          'خذ دقيقة وراجع عملياتك المالية.'
+        ],
+        eod: [
+          '🌙 يومك يقترب من نهايته، هل سجّلت جميع الخدمات؟',
+          'قبل أن ترتاح، راجع حسابات اليوم.',
+          'هل تأكدت من تسجيل جميع المداخيل والمصاريف؟',
+          'خصّص دقيقة لتُنهي يومك بحسابات منظمة.',
+          'لا تنسَ مراجعة سجل العمليات قبل نهاية اليوم.',
+          'كل شيء مسجّل؟ ممتاز، يوماً موفقاً!',
+          'راجع خدماتك وطلبياتك وأبقِ كل شيء مرتّباً.',
+          'يوم منظّم يبدأ وينتهي بحسابات واضحة.'
+        ],
+        motivation: [
+          '💜 تنظيم اليوم هو راحة بال الغد.',
+          'عملك يستحق التنظيم، وحساباتك تستحق الدقة.',
+          '🧵 ركّز على الحرفة وأبقِ حساباتك منظمة.',
+          'خطوة صغيرة كل يوم تصنع فرقاً كبيراً في تنظيم مشروعك.',
+          'اعمل بذكاء، ونظّم وقتك، وطوّر مشروعك.',
+          'النجاح في الحرفة يحتاج أيضاً إلى التنظيم والتخطيط.',
+          'كل عملية مسجّلة تقرّبك من تحكّم أفضل في مشروعك.',
+          'اجعل عملك منظماً وحساباتك واضحة.'
+        ],
+        confirm: {
+          svc: '✅ تم تسجيل الخدمة بنجاح!',
+          pay: 'تم تسجيل الدفعة بنجاح.',
+          upd: '💜 تم تحديث حساباتك بنجاح.',
+          order: 'تم تسجيل الطلبية الجديدة بنجاح.',
+          exp: 'تم تسجيل المصروف بنجاح.',
+          due: 'تمت إضافة موعد التسليم بنجاح.',
+          all: 'ممتاز! تم تسجيل جميع المعلومات بنجاح.'
+        }
+      }
+    };
+    const NOTIF_TYPE_DEFAULTS = { services: true, deliveries: true, accounts: true, eod: true, motivation: true, confirm: true };
+    function getNotifTypes() {
+      const saved = (typeof appSettings !== 'undefined' && appSettings && appSettings.notifTypes) || {};
+      return Object.assign({}, NOTIF_TYPE_DEFAULTS, saved);
+    }
+    function notifLib() {
+      let code = 'darija';
+      try { code = getLangCode(); } catch {}
+      return NOTIF_LIB[code] || NOTIF_LIB.darija;
+    }
+    function confirmKindForOp(op, wasEditing) {
+      if (wasEditing) return 'upd';
+      if (op === 'مدخول جديد') return 'svc';
+      if (op === 'مصروف') return 'exp';
+      if (/خلاص/.test(String(op || ''))) return 'pay';
+      return 'all';
+    }
+    function confirmMsg(kind) {
+      const c = notifLib().confirm;
+      return c[kind] || c.all;
+    }
+    function notifHhmm(s) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+      return m ? (+m[1]) * 60 + (+m[2]) : null;
+    }
+
+    const IbraNotify = (() => {
+      const BASE_ID = 700000000, MAX_SLOTS = 420, TEST_ID = 799999990, CHANNEL = 'ibra-reminders';
+      const WEEK = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+      let timer = 0;
+      const LN = () => (capIsNative() ? capPlugin('LocalNotifications') : null);
+      const SYS = () => (capIsNative() ? capPlugin('IbraDriveAuth') : null);
+
+      async function ensureChannel(ln) {
+        try { await ln.createChannel({ id: CHANNEL, name: 'IBRA 4FIL — التذكيرات', description: 'تذكيرات تسجيل الخدمات والحسابات ومواعيد التسليم', importance: 4, visibility: 1, vibration: true }); } catch {}
+      }
+      async function ensurePermission(interactive) {
+        const ln = LN();
+        if (!ln) return 'unsupported';
+        try {
+          let p = await ln.checkPermissions();
+          if (p.display !== 'granted' && interactive) p = await ln.requestPermissions();
+          return p.display;
+        } catch (e) { return 'error'; }
+      }
+      async function exactStatus() {
+        const ln = LN();
+        if (!ln) return null;
+        try { const r = await ln.checkExactNotificationSetting(); return !!(r && r.exact_alarm === 'granted'); } catch { return null; }
+      }
+      async function batteryStatus() {
+        const s = SYS();
+        if (!s) return null;
+        try { const r = await s.batteryStatus(); return !!(r && r.ignoring); } catch { return null; }
+      }
+      async function openExact() { const ln = LN(); if (!ln) return false; try { await ln.changeExactNotificationSetting(); return true; } catch { return false; } }
+      async function openBattery() { const s = SYS(); if (!s) return false; try { await s.openBatterySettings(); return true; } catch { return false; } }
+      async function openAppSettings() { const s = SYS(); if (!s) return false; try { await s.openAppSettings(); return true; } catch { return false; } }
+      async function openAutoStart() { const s = SYS(); if (!s) return false; try { await s.openAutoStart(); return true; } catch { return false; } }
+
+      function planSlots(now, s) {
+        const types = getNotifTypes();
+        const lib = notifLib();
+        const stepMin = ({ 'كل ساعة': 60, 'كل ساعتين': 120, 'كل 3 ساعات': 180 })[s.notifInterval] || 60;
+        const from = notifHhmm(s.notifFrom), to0 = notifHhmm(s.notifTo);
+        if (from == null || to0 == null) return [];
+        const to = to0 <= from ? to0 + 1440 : to0;
+        const days = Array.isArray(s.notifDays) ? s.notifDays : [];
+        const out = [];
+        for (let d = 0; d < 7 && out.length < MAX_SLOTS; d++) {
+          const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+          if (!days.includes(WEEK[(base.getDay() + 6) % 7])) continue;
+          const times = [];
+          for (let m = from; m <= to; m += stepMin) times.push(m);
+          const dayNum = Math.floor(base.getTime() / 86400000);
+          const cycle = [];
+          if (types.services) cycle.push('services', 'services');
+          if (types.accounts) cycle.push('accounts');
+          if (types.motivation) cycle.push('motivation');
+          const catCount = {};
+          times.forEach((m, i) => {
+            const at = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, m, 0);
+            if (at.getTime() <= now.getTime() + 20000) return;
+            let cat = null;
+            if (types.eod && times.length > 1 && i === times.length - 1) cat = 'eod';
+            else if (cycle.length) cat = cycle[i % cycle.length];
+            if (!cat) return;
+            const pool = lib[cat];
+            const k = catCount[cat] = (catCount[cat] || 0) + 1;
+            out.push({ at, cat, msg: pool[(dayNum * 7 + k * 3) % pool.length] });
+          });
+        }
+        return out.slice(0, MAX_SLOTS);
+      }
+
+      async function reschedule(opts = {}) {
+        const ln = LN();
+        if (!ln) return { ok: false, reason: 'unsupported', count: 0 };
+        const ids = [];
+        for (let i = 0; i < MAX_SLOTS; i++) ids.push({ id: BASE_ID + i });
+        try { await ln.cancel({ notifications: ids }); } catch {}
+        const s = appSettings;
+        if (!s.notifReminders) return { ok: true, count: 0, reason: 'disabled' };
+        const perm = await ensurePermission(!!opts.interactive);
+        if (perm !== 'granted') return { ok: false, reason: 'denied', count: 0 };
+        await ensureChannel(ln);
+        const slots = planSlots(new Date(), s);
+        if (!slots.length) return { ok: true, count: 0 };
+        const notifications = slots.map((sl, i) => ({
+          id: BASE_ID + i,
+          title: 'IBRA 4FIL PRO',
+          body: sl.msg,
+          largeBody: sl.msg,
+          channelId: CHANNEL,
+          schedule: { at: sl.at, allowWhileIdle: true },
+          extra: { kind: 'periodic', cat: sl.cat }
+        }));
+        try {
+          await ln.schedule({ notifications });
+          return { ok: true, count: notifications.length };
+        } catch (e) {
+          return { ok: false, reason: 'schedule_failed', error: String((e && e.message) || e), count: 0 };
+        }
+      }
+      function scheduleSoon(opts) {
+        clearTimeout(timer);
+        timer = setTimeout(() => { reschedule(opts || {}).catch(() => {}); }, 700);
+      }
+      async function sendTest() {
+        const ln = LN();
+        if (!ln) return { ok: false, reason: 'unsupported' };
+        const perm = await ensurePermission(true);
+        if (perm !== 'granted') return { ok: false, reason: 'denied' };
+        await ensureChannel(ln);
+        const pool = notifLib().services;
+        const msg = pool[Math.floor(Math.random() * pool.length)];
+        await ln.schedule({ notifications: [{ id: TEST_ID, title: 'IBRA 4FIL PRO', body: msg, channelId: CHANNEL, schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true } }] });
+        return { ok: true };
+      }
+      return { ensurePermission, exactStatus, batteryStatus, openExact, openBattery, openAppSettings, openAutoStart, reschedule, scheduleSoon, sendTest, ensureChannel, CHANNEL };
+    })();
+
     const IbraAlarmEngine = (() => {
       const REM_OFFSETS_MS = {
         '3d': 3 * 86400000,
@@ -13033,8 +13312,8 @@
           if (window.AndroidAlarmBridge && typeof window.AndroidAlarmBridge.requestPermissions === 'function' && interactive) {
             window.AndroidAlarmBridge.requestPermissions();
           }
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-            const LN = window.Capacitor.Plugins.LocalNotifications;
+          const LN = capIsNative() ? capPlugin('LocalNotifications') : null;
+          if (LN) {
             const perm = await LN.checkPermissions();
             if (perm.display !== 'granted' && interactive) {
               await LN.requestPermissions();
@@ -13059,8 +13338,8 @@
       function computeTriggerAt(job, remKey) {
         const dueMs = new Date(job.dueAt).getTime();
         if (isNaN(dueMs)) return null;
-        if (remKey === 'overdue') return dueMs + REM_OFFSETS_MS.overdue;
-        return dueMs - (REM_OFFSETS_MS[remKey] || 0);
+        const raw = remKey === 'overdue' ? dueMs + REM_OFFSETS_MS.overdue : dueMs - (REM_OFFSETS_MS[remKey] || 0);
+        return shiftIntoWindow(raw, dueMs, remKey);
       }
 
       function buildNotificationText(job, remKey) {
@@ -13072,15 +13351,31 @@
           'day0': t('sched_rem_day0'),
           'overdue': t('sched_rem_overdue')
         };
-        const title = remKey === 'overdue'
-          ? `${t('sched_notif_late_title')}: ${piece}`
-          : `${t('sched_notif_title')}: ${piece}`;
-        const body = `${job.clientName} • ${labels[remKey] || ''}${job.notes ? ' — ' + job.notes : ''}`;
-        return { title, body };
+        const title = remKey === 'overdue' ? t('sched_notif_late_title') : t('sched_notif_title');
+        const picks = { '3d': [7, 1, 0, 9], '2d': [2, 6, 5], '1d': [2, 0, 1], 'day0': [3, 8], 'overdue': [4] }[remKey] || [0];
+        const msg = notifLib().deliveries[picks[hashCodeNum(String(job.id) + remKey) % picks.length]];
+        const details = `${job.clientName} • ${piece} • ${labels[remKey] || ''}${job.notes ? ' — ' + job.notes : ''}`;
+        return { title, body: `${msg}\n${details}` };
       }
 
+      function shiftIntoWindow(ts, dueMs, remKey) {
+        try {
+          const from = notifHhmm(appSettings.notifFrom), to0 = notifHhmm(appSettings.notifTo);
+          if (from == null || to0 == null) return ts;
+          const to = to0 <= from ? to0 + 1440 : to0;
+          const d = new Date(ts);
+          const mod = d.getHours() * 60 + d.getMinutes();
+          if ((mod >= from && mod <= to) || (to > 1440 && mod + 1440 <= to)) return ts;
+          let cand = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, from, 0);
+          if (cand.getTime() < ts) cand = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, from, 0);
+          if (remKey !== 'overdue' && cand.getTime() > dueMs) return ts;
+          return cand.getTime();
+        } catch { return ts; }
+      }
+
+      const JOB_CLOSED = st => st === 'delivered' || st === 'cancelled' || st === 'canceled' || st === 'done';
       async function fireNow(job, remKey) {
-        if (!job || job.status === 'delivered') return;
+        if (!job || JOB_CLOSED(job.status) || !getNotifTypes().deliveries) return;
         job.firedReminders = job.firedReminders || {};
         if (job.firedReminders[remKey]) return;
         job.firedReminders[remKey] = Date.now();
@@ -13112,16 +13407,15 @@
             if (window.AndroidAlarmBridge && typeof window.AndroidAlarmBridge.cancelAlarm === 'function') {
               window.AndroidAlarmBridge.cancelAlarm(numId, tid);
             }
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: [{ id: numId }] }).catch(() => {});
-            }
+            const lnc = capIsNative() ? capPlugin('LocalNotifications') : null;
+            if (lnc) lnc.cancel({ notifications: [{ id: numId }] }).catch(() => {});
           } catch {}
         });
       }
 
       function scheduleJobAlarms(job) {
         cancelJobAlarms(job);
-        if (!job || job.status === 'delivered') return;
+        if (!job || JOB_CLOSED(job.status) || !getNotifTypes().deliveries) return;
         const now = Date.now();
         const rems = Array.isArray(job.reminders) ? job.reminders : [];
         const fired = job.firedReminders || {};
@@ -13144,16 +13438,19 @@
             if (window.AndroidAlarmBridge && typeof window.AndroidAlarmBridge.scheduleExactAlarm === 'function') {
               window.AndroidAlarmBridge.scheduleExactAlarm(numId, tid, title, body, triggerAt);
             }
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              window.Capacitor.Plugins.LocalNotifications.schedule({
+            const lns = capIsNative() ? capPlugin('LocalNotifications') : null;
+            if (lns) {
+              IbraNotify.ensureChannel(lns).then(() => lns.schedule({
                 notifications: [{
                   id: numId,
                   title,
                   body,
+                  largeBody: body,
+                  channelId: IbraNotify.CHANNEL,
                   schedule: { at: new Date(triggerAt), allowWhileIdle: true },
                   extra: { jobId: job.id, remKey }
                 }]
-              }).catch(() => {});
+              })).catch(() => {});
             }
           } catch {}
 
@@ -13173,7 +13470,7 @@
         let changed = false;
         const now = Date.now();
         workSchedules.forEach(job => {
-          if (job.status !== 'delivered') {
+          if (!JOB_CLOSED(job.status)) {
             const dueMs = new Date(job.dueAt).getTime();
             if (!isNaN(dueMs) && dueMs < now && job.status !== 'late') {
               job.status = 'late';
@@ -15130,19 +15427,17 @@
     });
     window.addEventListener('offline', syncTopDriveBtn);
 
-    function exportBackupFile() {
+    async function exportBackupFile() {
       try {
         const d = new Date();
         const payload = buildDriveSyncPayload(d);
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ibra-4fil-backup-${toLocalIsoDate(d)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        const filename = `ibra-4fil-backup-${toLocalIsoDate(d)}.json`;
+        const res = await deliverFile(blob, filename, 'IBRA 4FIL PRO — نسخة احتياطية', 'application/json');
+        if (res === 'cancelled') {
+          showToast('تم إلغاء التصدير — ما تحفظ حتى ملف', 'info');
+          return;
+        }
         transactions.forEach(x => { x.syncStatus = 'synced'; });
         clientsStore.forEach(x => { x.syncStatus = 'synced'; });
         suppliersStore.forEach(x => { x.syncStatus = 'synced'; });
@@ -15152,9 +15447,10 @@
         persistAppSettings();
         refreshAllSyncViews();
         if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts();
-        showToast(t('sync_export_ok'), 'success');
-      } catch {
-        showToast(t('sync_export_fail'), 'warning');
+        showToast(res === 'downloaded' ? 'تم تحميل ملف النسخة الاحتياطية على جهازك' : 'اختار فين تحفظ ملف النسخة (Drive، الملفات، واتساب...) ✓', 'success');
+      } catch (e) {
+        console.warn(e);
+        showToast('تعذر التصدير: ' + String((e && e.message) || e).slice(0, 70), 'warning');
       }
     }
 
@@ -16143,7 +16439,8 @@
     }
 
     // مشاركة PDF: نافذة المشاركة ديال الهاتف (Capacitor) ← مشاركة المتصفح ← تحميل مباشر. ما كيفتحش الطابعة أبدا.
-    async function deliverPdf(blob, filename, title) {
+    function deliverFile(blob, filename, title, mime) { return deliverPdf(blob, filename, title, mime || 'application/pdf'); }
+    async function deliverPdf(blob, filename, title, mime = 'application/pdf') {
       const isCancel = e => /cancel|abort/i.test(String((e && (e.name + ' ' + e.message)) || e || ''));
       const native = capIsNative();
       if (native) {
@@ -16177,7 +16474,7 @@
         throw err;
       }
       try {
-        const file = new File([blob], filename, { type: 'application/pdf' });
+        const file = new File([blob], filename, { type: mime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title });
           return 'shared';
@@ -18140,10 +18437,11 @@
       });
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') IbraAlarmEngine.rescheduleAllWorkAlarms();
+      if (document.visibilityState === 'visible') { IbraAlarmEngine.rescheduleAllWorkAlarms(); IbraNotify.scheduleSoon(); }
     });
     window.addEventListener('load', () => {
       IbraAlarmEngine.rescheduleAllWorkAlarms();
+      IbraNotify.scheduleSoon();
     });
 
     const navCurveSvg = $('#nav-curve-svg');
@@ -19784,12 +20082,9 @@
           clearPhoto();
           updateSummary();
           const opLbl = translateOp(savedOp);
-          showToast(
-            wasEditing
-              ? `${t('toast_edited_op', { op: opLbl })}${total > 0 ? ` (${fmtTotal})` : ''}`
-              : `${t('toast_saved_op', { op: opLbl })}${total > 0 ? ` (${fmtTotal})` : ''}`,
-            'success'
-          );
+          if (getNotifTypes().confirm) {
+            showToast(`${confirmMsg(confirmKindForOp(savedOp, wasEditing))}${total > 0 ? ` (${fmtTotal})` : ''}`, 'success');
+          }
         }, 480);
       }, 1000);
     });
@@ -19885,8 +20180,9 @@
       notifDays: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
       notifFrom: '10:00',
       notifTo: '23:00',
-      exactAlarmEnabled: true,
-      batteryExemptEnabled: true,
+      exactAlarmEnabled: false,
+      batteryExemptEnabled: false,
+      notifTypes: { services: true, deliveries: true, accounts: true, eod: true, motivation: true, confirm: true },
       soundInteractive: true,
       soundVolume: 100,
       soundTyping: true,
@@ -20056,7 +20352,7 @@
         sched_rems_lbl: 'التنبيهات',
         sched_delivered_toast: 'تم التسليم وإلغاء التنبيهات المستقبلية ✓',
         sched_deleted_toast: 'تم حذف العمل وإلغاء تنبيهاته',
-        sched_saved_toast: 'تم حفظ العمل وجدولة التنبيهات ✓',
+        sched_saved_toast: 'تمت إضافة موعد التسليم بنجاح.',
         op_income: 'مدخول جديد',
         op_expense: 'مصروف',
         op_old_credit: 'خلاص كريدي قديم',
@@ -20407,6 +20703,21 @@
         set_notif_fail: 'تعذر إرسال الإشعار على هاد الجهاز',
         set_notif_open_sys: 'تم فتح إعدادات التطبيق',
         set_notif_open_auto: 'تم فتح إعدادات التشغيل التلقائي',
+        set_notif_types: 'أنواع الإشعارات',
+        set_nt_services: 'تسجيل الخدمات',
+        set_nt_deliveries: 'مواعيد التسليم',
+        set_nt_accounts: 'الحسابات والمداخيل',
+        set_nt_eod: 'نهاية اليوم',
+        set_nt_motivation: 'رسائل تحفيزية',
+        set_nt_confirm: 'تأكيد العمليات',
+        set_notif_quiet: 'خارج الوقت المحدد (من/حتى) ما غادي توصلك حتى إشعار: هذا هو وقت الهدوء.',
+        set_notif_scheduled: 'تمت جدولة {n} تذكير للأيام الجايين ✓',
+        set_notif_native_only: 'هاد الميزة كتخدم غير فتطبيق الهاتف (APK)',
+        set_notif_perm_denied: 'الإشعارات ماشي مسموحة — فعّلها من إعدادات التطبيق',
+        set_notif_exact_ok: 'التنبيه الدقيق مفعّل',
+        set_notif_bat_ok: 'التطبيق مستثنى من توفير البطارية',
+        set_notif_open_exact: 'فالصفحة لي تحلات، فعّل «المنبهات والتذكيرات»',
+        set_notif_open_bat: 'فالصفحة لي تحلات، اختار IBRA 4FIL PRO وسمح بلا قيود',
         set_snd_enable: 'الأصوات التفاعلية',
         set_snd_sub: 'أصوات ملي تكتب ولا تنجح ولا تفشل العملية',
         set_snd_vol: 'مستوى الصوت',
@@ -20601,7 +20912,7 @@
         sched_rems_lbl: 'التنبيهات',
         sched_delivered_toast: 'تم التسليم وإلغاء التنبيهات المستقبلية ✓',
         sched_deleted_toast: 'تم حذف العمل وإلغاء تنبيهاته',
-        sched_saved_toast: 'تم حفظ العمل وجدولة التنبيهات ✓',
+        sched_saved_toast: 'تمت إضافة موعد التسليم بنجاح.',
         op_income: 'دخل جديد',
         op_expense: 'مصروف',
         op_old_credit: 'سداد دين سابق',
@@ -20943,6 +21254,21 @@
         set_notif_fail: 'تعذر إرسال الإشعار على هذا الجهاز',
         set_notif_open_sys: 'تم فتح إعدادات التطبيق',
         set_notif_open_auto: 'تم فتح إعدادات التشغيل التلقائي',
+        set_notif_types: 'أنواع الإشعارات',
+        set_nt_services: 'تسجيل الخدمات',
+        set_nt_deliveries: 'مواعيد التسليم',
+        set_nt_accounts: 'الحسابات والمداخيل',
+        set_nt_eod: 'نهاية اليوم',
+        set_nt_motivation: 'رسائل تحفيزية',
+        set_nt_confirm: 'تأكيد العمليات',
+        set_notif_quiet: 'خارج الوقت المحدد (من/إلى) لن يصلك أي إشعار: هذه هي ساعات الهدوء.',
+        set_notif_scheduled: 'تمت جدولة {n} تذكير للأيام القادمة ✓',
+        set_notif_native_only: 'هذه الميزة تعمل فقط داخل تطبيق الهاتف (APK)',
+        set_notif_perm_denied: 'الإشعارات غير مسموحة — فعّلها من إعدادات التطبيق',
+        set_notif_exact_ok: 'التنبيه الدقيق مفعّل',
+        set_notif_bat_ok: 'التطبيق مستثنى من توفير البطارية',
+        set_notif_open_exact: 'في الصفحة التي فُتحت، فعّل «المنبهات والتذكيرات»',
+        set_notif_open_bat: 'في الصفحة التي فُتحت، اختر IBRA 4FIL PRO وسمح بلا قيود',
         set_snd_enable: 'الأصوات التفاعلية',
         set_snd_sub: 'أصوات عند الكتابة أو نجاح أو فشل العملية',
         set_snd_vol: 'مستوى الصوت',
@@ -21769,6 +22095,7 @@
         const ints = ['كل ساعة', 'كل ساعتين', 'كل 3 ساعات'];
         const days = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
         const times = ['08:00', '09:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00', '23:00'];
+        draft.notifTypes = Object.assign({}, NOTIF_TYPE_DEFAULTS, draft.notifTypes || getNotifTypes());
         setsubBody.innerHTML = `
           <div class="setsub-box setsub-row">
             <div><div class="setting-title">${t('set_notif_enable')}</div><div class="setting-sub">${t('set_notif_sub')}</div></div>
@@ -21781,6 +22108,10 @@
           <div class="setsub-box">
             <div class="setting-title">${t('set_notif_days')}</div>
             <div class="setsub-chips">${days.map(d => `<button type="button" class="setsub-chip" data-day="${d}" ${draft.notifDays.includes(d) ? 'data-active' : ''}>${translateNotifDay(d)}</button>`).join('')}</div>
+          </div>
+          <div class="setsub-box">
+            <div class="setting-title">${t('set_notif_types')}</div>
+            <div class="setsub-chips">${['services', 'deliveries', 'accounts', 'eod', 'motivation', 'confirm'].map(k => `<button type="button" class="setsub-chip" data-ntype="${k}" ${draft.notifTypes[k] ? 'data-active' : ''}>${t('set_nt_' + k)}</button>`).join('')}</div>
           </div>
           <div class="setsub-box">
             <div class="setting-title">${t('set_notif_time')}</div>
@@ -21804,6 +22135,7 @@
           </div>
           <button type="button" class="setsub-btn-primary" id="set-test-notif"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${t('set_notif_test')}</span></button>
           <div class="setsub-note">${t('set_notif_note')}</div>
+          <div class="setsub-note">${t('set_notif_quiet')}</div>
           <div class="setsub-box">
             <div class="setting-title" style="display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#F59E0B;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${t('set_notif_warn_t')}</span></div>
             <div class="setting-sub" style="line-height:1.5;">${t('set_notif_warn_s')}</div>
@@ -21827,7 +22159,15 @@
             </div>
           </div>`;
 
-        $('#tog-notif', setsubBody).addEventListener('click', () => { draft.notifReminders = !draft.notifReminders; openSettingSubModal('notifications', true); });
+        $('#tog-notif', setsubBody).addEventListener('click', () => {
+          draft.notifReminders = !draft.notifReminders;
+          if (draft.notifReminders) IbraNotify.ensurePermission(true);
+          openSettingSubModal('notifications', true);
+        });
+        $$('[data-ntype]', setsubBody).forEach(b => b.addEventListener('click', () => {
+          draft.notifTypes[b.dataset.ntype] = !draft.notifTypes[b.dataset.ntype];
+          openSettingSubModal('notifications', true);
+        }));
         $$('[data-int]', setsubBody).forEach(b => b.addEventListener('click', () => { draft.notifInterval = b.dataset.int; openSettingSubModal('notifications', true); }));
         $$('[data-day]', setsubBody).forEach(b => b.addEventListener('click', () => {
           const idx = draft.notifDays.indexOf(b.dataset.day);
@@ -21874,17 +22214,67 @@
         fromBtn.addEventListener('click', () => renderTimeTray('from'));
         toBtn.addEventListener('click', () => renderTimeTray('to'));
         $('#set-test-notif', setsubBody).addEventListener('click', async () => {
+          if (capIsNative()) {
+            try {
+              const r = await IbraNotify.sendTest();
+              if (r.ok) showToast(t('set_notif_sent'), 'success');
+              else if (r.reason === 'denied') showToast(t('set_notif_perm_denied'), 'warning');
+              else showToast(t('set_notif_fail'), 'warning');
+            } catch (e) {
+              showToast(t('set_notif_fail') + ': ' + String((e && e.message) || e).slice(0, 60), 'warning');
+            }
+            return;
+          }
           if (!('Notification' in window)) return showToast(t('set_notif_unsup'), 'warning');
           let perm = Notification.permission;
           if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch {} }
           if (perm !== 'granted') return showToast(t('set_notif_denied'), 'warning');
-          try { new Notification('IBRA 4FIL PRO', { body: t('set_notif_test_body') }); showToast(t('set_notif_sent'), 'success'); }
+          try { new Notification('IBRA 4FIL PRO', { body: notifLib().services[0] }); showToast(t('set_notif_sent'), 'success'); }
           catch { showToast(t('set_notif_fail'), 'warning'); }
         });
-        $('#tog-exact-alarm', setsubBody).addEventListener('click', () => { draft.exactAlarmEnabled = !draft.exactAlarmEnabled; openSettingSubModal('notifications', true); });
-        $('#tog-battery-ex', setsubBody).addEventListener('click', () => { draft.batteryExemptEnabled = !draft.batteryExemptEnabled; openSettingSubModal('notifications', true); });
-        $('#btn-app-sys', setsubBody).addEventListener('click', () => showToast(t('set_notif_open_sys'), 'info'));
-        $('#btn-auto-start', setsubBody).addEventListener('click', () => showToast(t('set_notif_open_auto'), 'info'));
+        // الحالة الحقيقية للمنبه الدقيق وتوفير البطارية (من النظام، ماشي مفتاح وهمي)
+        const paintBadge = (sel, on) => {
+          const btn = $(sel, setsubBody);
+          if (!btn) return;
+          btn.setAttribute('data-active', String(!!on));
+          const badge = btn.querySelector('[class^="setsub-badge"]');
+          if (badge) { badge.className = on ? 'setsub-badge-ok' : 'setsub-badge-off'; badge.textContent = on ? t('set_notif_on_badge') : t('set_notif_off_badge'); }
+        };
+        const refreshReal = async () => {
+          if (!capIsNative()) { paintBadge('#tog-exact-alarm', false); paintBadge('#tog-battery-ex', false); return; }
+          const ex = await IbraNotify.exactStatus();
+          const bt = await IbraNotify.batteryStatus();
+          draft.exactAlarmEnabled = ex === true;
+          draft.batteryExemptEnabled = bt === true;
+          paintBadge('#tog-exact-alarm', ex === true);
+          paintBadge('#tog-battery-ex', bt === true);
+        };
+        refreshReal();
+        if (window.__notifResume) document.removeEventListener('visibilitychange', window.__notifResume);
+        window.__notifResume = () => { if (document.visibilityState === 'visible' && setsubDialog.hasAttribute('data-open')) refreshReal(); };
+        document.addEventListener('visibilitychange', window.__notifResume);
+        $('#tog-exact-alarm', setsubBody).addEventListener('click', async () => {
+          if (!capIsNative()) return showToast(t('set_notif_native_only'), 'info');
+          if (draft.exactAlarmEnabled) return showToast(t('set_notif_exact_ok'), 'success');
+          const ok = await IbraNotify.openExact();
+          showToast(ok ? t('set_notif_open_exact') : t('set_notif_fail'), ok ? 'info' : 'warning');
+        });
+        $('#tog-battery-ex', setsubBody).addEventListener('click', async () => {
+          if (!capIsNative()) return showToast(t('set_notif_native_only'), 'info');
+          if (draft.batteryExemptEnabled) return showToast(t('set_notif_bat_ok'), 'success');
+          const ok = await IbraNotify.openBattery();
+          showToast(ok ? t('set_notif_open_bat') : t('set_notif_fail'), ok ? 'info' : 'warning');
+        });
+        $('#btn-app-sys', setsubBody).addEventListener('click', async () => {
+          if (!capIsNative()) return showToast(t('set_notif_native_only'), 'info');
+          const ok = await IbraNotify.openAppSettings();
+          showToast(ok ? t('set_notif_open_sys') : t('set_notif_fail'), ok ? 'info' : 'warning');
+        });
+        $('#btn-auto-start', setsubBody).addEventListener('click', async () => {
+          if (!capIsNative()) return showToast(t('set_notif_native_only'), 'info');
+          const ok = await IbraNotify.openAutoStart();
+          showToast(ok ? t('set_notif_open_auto') : t('set_notif_fail'), ok ? 'info' : 'warning');
+        });
 
       } else if (type === 'sound') {
         setsubTitle.textContent = t('set_sound');
@@ -22481,6 +22871,13 @@
             Object.assign(appSettings, draft);
             setsubDraft = null;
             persistAppSettings();
+            if (type === 'notifications') {
+              IbraNotify.reschedule({ interactive: true }).then(r => {
+                if (r && r.ok && r.count) showToast(t('set_notif_scheduled', { n: r.count }), 'info');
+                else if (r && r.reason === 'denied') showToast(t('set_notif_perm_denied'), 'warning');
+              }).catch(() => {});
+              try { IbraAlarmEngine.rescheduleAllWorkAlarms(); } catch {}
+            }
             if (appSettings.trashAutoEmpty30d) purgeExpiredTrash();
             if (nextTheme !== prevTheme) {
               setThemeWithMagic(nextTheme, saveFooterBtn);
