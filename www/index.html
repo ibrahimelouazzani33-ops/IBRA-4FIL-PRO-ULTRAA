@@ -11596,6 +11596,46 @@
 @media (max-height:700px){.ilk-wrap{padding-top:36px}.ilk-badge{width:72px;height:72px}.ilk-badge svg{width:34px;height:34px}.ilk-card{padding:54px 22px 22px}.ilk-brand{margin-bottom:10px}.ilk-brand h1{font-size:25px}.ilk-prompt{margin-bottom:10px}.ilk-status{margin-bottom:10px}.ilk-pad{gap:10px 18px}.ilk-key{width:62px;height:62px;font-size:23px}.ilk-key svg{width:28px;height:28px}}
 @media (prefers-reduced-motion:reduce){.ilk-sym{animation:none}}
 </style>
+<style id="ibra-backup-style">
+.bk-ov{position:fixed;inset:0;z-index:2147481000;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.bk-card{width:min(540px,100%);max-height:90vh;overflow:auto;background:var(--card,#14171b);color:var(--ink,#f4f6fb);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));font-family:inherit;box-shadow:0 -20px 50px rgba(0,0,0,.45)}
+@media (min-width:700px){.bk-ov{align-items:center}.bk-card{border-radius:24px}}
+.bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bk-title{font-size:17px;font-weight:800}
+.bk-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.16));background:transparent;color:inherit;font-size:15px;cursor:pointer}
+.bk-state{padding:12px 14px;border-radius:14px;font-weight:800;font-size:15px;margin-bottom:10px;background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.35)}
+.bk-state.syncing{background:rgba(56,189,248,.14);color:#38bdf8;border-color:rgba(56,189,248,.35)}
+.bk-state.failed{background:rgba(251,113,133,.14);color:#fb7185;border-color:rgba(251,113,133,.35)}
+.bk-state.warn{background:rgba(251,191,36,.14);color:#fbbf24;border-color:rgba(251,191,36,.38)}
+.bk-kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px dashed var(--line,rgba(255,255,255,.12));font-size:13.5px}
+.bk-kv span{color:var(--muted,#9aa3b2)}
+.bk-kv b{font-weight:700;text-align:left;max-width:62%;word-break:break-all}
+.bk-kv b.ok{color:#34d399}.bk-kv b.bad{color:#fb7185}
+.bk-err{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(251,113,133,.12);color:#fb7185;font-size:13px;line-height:1.6}
+.bk-note{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.10);color:var(--ink,#f4f6fb);font-size:13px;line-height:1.7}
+.bk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bk-actions.sm{margin-top:8px}
+.bk-btn{flex:1 1 140px;min-height:42px;border-radius:13px;border:0;background:linear-gradient(135deg,#6d8bff,#7c5cf6);color:#fff;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;padding:0 14px}
+.bk-btn.sm{min-height:36px;font-size:12.5px;flex:1 1 90px;padding:0 8px}
+.bk-btn.ghost{background:transparent;color:var(--ink,#f4f6fb);border:1px solid var(--line,rgba(255,255,255,.2))}
+.bk-btn.danger{color:#fb7185;border-color:rgba(251,113,133,.45)}
+.bk-btn[disabled]{opacity:.4;pointer-events:none}
+.bk-item{padding:12px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(255,255,255,.03)}
+.bk-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bk-item-top b{font-size:14.5px;direction:ltr;display:inline-block}
+.bk-sub{font-size:11.8px;color:var(--muted,#9aa3b2);line-height:1.6;margin-top:3px}
+.bk-b{flex:none;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.bk-b.ok{background:rgba(52,211,153,.16);color:#34d399}.bk-b.bad{background:rgba(251,113,133,.16);color:#fb7185}
+.bk-b.warn{background:rgba(251,191,36,.16);color:#fbbf24}.bk-b.mute{background:rgba(148,163,184,.18);color:#94a3b8}
+.bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.bk-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:11px;background:rgba(255,255,255,.04)}
+.bk-cell b{font-size:16px;direction:ltr}.bk-cell span{font-size:10.8px;color:var(--muted,#9aa3b2);text-align:center}
+.bk-empty,.bk-load{padding:26px 8px;text-align:center;color:var(--muted,#9aa3b2);font-size:14px}
+.kpi-sync-btn[data-tone="warn"]{color:#fbbf24;background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.38)}
+.kpi-sync-btn[data-tone="warn"] .kpi-sync-dot{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.9)}
+.nav-sync-btn[data-tone="warn"]{color:#fbbf24}
+.nav-sync-btn[data-tone="warn"] .nav-sync-dot{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.9)}
+</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -13055,7 +13095,7 @@
     } catch {}
     function saveWorkSchedules(skipAutoSync = false) {
       try { safeSet(WORK_SCHEDULES_KEY, JSON.stringify(workSchedules)); } catch {}
-      if (!skipAutoSync && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('schedule');
+      if (IbraBackup) IbraBackup.noteIfChanged('sched', JSON.stringify(workSchedules, (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
 
     // ============ مكتبة الإشعارات + محرك التذكيرات الحقيقي ============
@@ -13553,7 +13593,7 @@
         changed = sig !== lastCoreSaveSig;
         lastCoreSaveSig = sig;
       } catch {}
-      if (!skipAutoSync && changed && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('core');
+      if (IbraBackup) IbraBackup.noteIfChanged('core', JSON.stringify([transactions, clientsStore, suppliersStore, typeof notesStore !== 'undefined' ? notesStore : []], (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
     let workshopPayments = [];
     try {
@@ -13569,7 +13609,7 @@
         changed = w !== lastWsSaveSig;
         lastWsSaveSig = w;
       } catch {}
-      if (!skipAutoSync && changed && typeof triggerAutoDriveSync === 'function') triggerAutoDriveSync('workshop');
+      if (IbraBackup) IbraBackup.noteIfChanged('ws', JSON.stringify(workshopPayments, (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
     function toLocalIsoDate(d) {
       const dt = d instanceof Date ? d : new Date(d || Date.now());
@@ -15062,50 +15102,37 @@
     let globalSyncBusy = false;
 
     function getGlobalSyncState() {
-      if (globalSyncBusy) return 'syncing';
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'failed';
-      if (typeof IBraDrive !== 'undefined' && IBraDrive && IBraDrive.issue()) return 'failed';
-      const allItems = [
-        ...(typeof transactions !== 'undefined' ? transactions : []),
-        ...(typeof clientsStore !== 'undefined' ? clientsStore : []),
-        ...(typeof suppliersStore !== 'undefined' ? suppliersStore : []),
-        ...(typeof workshopPayments !== 'undefined' ? workshopPayments : [])
-      ];
-      if (allItems.some(x => x && x.syncStatus === 'syncing')) return 'syncing';
-      if (allItems.some(x => x && x.syncStatus === 'failed')) return 'failed';
-      return 'synced';
+      return IbraBackup ? IbraBackup.status().kind : 'syncing';
     }
 
     function syncTopDriveBtn() {
-      const st = getGlobalSyncState();
-      let titleTxt = t('sync_not_backed_title');
-      let shortLabel = 'معلّق';
-      let svgHtml = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><line x1="12" y1="11" x2="12" y2="14.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg>';
-      if (st === 'synced') {
-        titleTxt = t('sync_all_done_title');
-        shortLabel = 'متزامن';
-        svgHtml = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="9 14 11.2 16.2 15.5 11.8"/></svg>';
-      } else if (st === 'syncing') {
-        titleTxt = t('sync_syncing_title');
-        shortLabel = 'جاري...';
-        svgHtml = '<svg class="drive-spin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
-      }
-      if (st === 'failed' && typeof IBraDrive !== 'undefined' && IBraDrive) {
-        const di = IBraDrive.issue();
-        if (di === 'unlinked') { shortLabel = 'غير مربوط'; titleTxt = 'Google Drive ما مربوطش، اضغط للربط'; }
-        else if (di === 'error') { shortLabel = 'فشل الربط'; titleTxt = IBraDrive.lastErrorShort(); }
-      }
+      const bs = IbraBackup ? IbraBackup.status() : { code: 'verifying', label: 'جاري…', title: 'جاري التحضير', kind: 'syncing', warn: false };
+      const st = bs.kind;
+      const cloud = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
+      const ICONS = {
+        synced: cloud + '<polyline points="9 14 11.2 16.2 15.5 11.8"/>',
+        busy: null,
+        pending: cloud + '<polyline points="9 15 12 12 15 15"/><line x1="12" y1="12" x2="12" y2="18"/>',
+        offline: cloud + '<line x1="3" y1="3" x2="21" y2="21"/>',
+        alert: cloud + '<line x1="12" y1="11" x2="12" y2="14.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>'
+      };
+      let svgHtml;
+      if (st === 'syncing') svgHtml = '<svg class="drive-spin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+      else svgHtml = `<svg viewBox="0 0 24 24" aria-hidden="true">${bs.code === 'synced' ? ICONS.synced : bs.code === 'pending' ? ICONS.pending : bs.code === 'offline' ? ICONS.offline : ICONS.alert}</svg>`;
+      const tone = bs.warn ? 'warn' : '';
       if (kpiSyncBtn) {
         kpiSyncBtn.setAttribute('data-sync', st);
-        kpiSyncBtn.title = titleTxt;
-        kpiSyncBtn.setAttribute('aria-label', titleTxt);
-        kpiSyncBtn.innerHTML = `<span class="kpi-sync-dot" aria-hidden="true"></span>${svgHtml}<span>${shortLabel}</span>`;
+        if (tone) kpiSyncBtn.setAttribute('data-tone', tone); else kpiSyncBtn.removeAttribute('data-tone');
+        kpiSyncBtn.title = bs.title;
+        kpiSyncBtn.setAttribute('aria-label', bs.title);
+        kpiSyncBtn.innerHTML = `<span class="kpi-sync-dot" aria-hidden="true"></span>${svgHtml}<span>${bs.label}</span>`;
       }
       if (navSyncBtn) {
         navSyncBtn.setAttribute('data-sync', st);
-        navSyncBtn.title = titleTxt;
-        navSyncBtn.setAttribute('aria-label', titleTxt);
-        navSyncBtn.innerHTML = `<span class="nav-sync-dot" aria-hidden="true"></span>${svgHtml}<span>${shortLabel}</span>`;
+        if (tone) navSyncBtn.setAttribute('data-tone', tone); else navSyncBtn.removeAttribute('data-tone');
+        navSyncBtn.title = bs.title;
+        navSyncBtn.setAttribute('aria-label', bs.title);
+        navSyncBtn.innerHTML = `<span class="nav-sync-dot" aria-hidden="true"></span>${svgHtml}<span>${bs.label}</span>`;
       }
     }
 
@@ -15326,8 +15353,959 @@
         const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         return `<div class="setting-sub" dir="auto" style="color:#fb7185;margin-top:8px;line-height:1.7;user-select:text;">⚠️ سبب فشل الربط: ${esc(lastErr.short)}${lastErr.detail ? '<br>' + esc(lastErr.detail) : ''}<br><bdi dir="ltr" style="opacity:.7;font-size:11px;">${esc(lastErr.raw)}</bdi></div>`;
       }
-      return { enabled, nativeMissing, isLinked, connect, disconnect, backup, downloadLatest, noteError, noteOk, issue, lastErrorShort, diagHtml };
+      return { enabled, nativeMissing, isLinked, connect, disconnect, backup, downloadLatest, noteError, noteOk, issue, lastErrorShort, diagHtml, api, listFiles };
     })();
+
+    // =====================================================================
+    //  نظام النسخ الاحتياطي والاسترداد الآمن عبر Google Drive
+    //  - نسخ ثابتة (immutable) مع بصمة SHA-256 وعدّادات، كتتحقق منها بعد الرفع
+    //  - ما كيرفع أبدا نسخة فارغة ولا كيستبدل نسخة سليمة بوحدة ناقصة
+    //  - استرداد آمن: تحقق ← نسخة حماية ← تطبيق ← فحص ← تراجع تلقائي إلا فشل
+    // =====================================================================
+    var IbraBackup = (() => {
+      const SCHEMA = 2;
+      const SNAP_PREFIX = 'ibra-4fil-snap-';
+      const API = 'https://www.googleapis.com';
+      const META_KEY = 'ibra-4fil-sync-meta-v1';
+      const VERIFY_KEY = 'ibra-4fil-verify-cache-v1';
+      const PRE_KEY = 'ibra-4fil-prerestore-v1';
+      const JOURNAL_KEY = 'ibra-4fil-restore-journal-v1';
+      const THEME_KEY = 'ui-moments-theme';
+      const DEVICE_ONLY = ['pinCode', 'lockEnabled', 'biometricEnabled', 'protectDeleteEdit', 'backupConnected', 'lastBackupStamp', 'exactAlarmEnabled', 'batteryExemptEnabled'];
+      const TXT = {
+        unlinked: 'حساب Google غير مربوط',
+        offline: 'لا يوجد اتصال بالإنترنت',
+        synced: 'البيانات متزامنة',
+        pending: 'في انتظار المزامنة',
+        uploading: 'جاري رفع النسخة الاحتياطية...',
+        restoring: 'جاري استرداد البيانات...',
+        upload_failed: 'فشل رفع النسخة الاحتياطية',
+        restore_failed: 'فشل استرداد النسخة الاحتياطية',
+        reauth: 'تحتاج إلى إعادة ربط حساب Google',
+        corrupt: 'تم اكتشاف نسخة احتياطية تالفة',
+        empty: 'تعذر رفع النسخة: لا تحتوي على بيانات صالحة',
+        verifying: 'جاري التحقق من النسخة الاحتياطية...'
+      };
+      const SHORT = {
+        unlinked: 'غير مربوط', offline: 'بلا إنترنت', synced: 'متزامن', pending: 'في الانتظار',
+        uploading: 'جاري الرفع…', restoring: 'جاري الاسترداد…', upload_failed: 'فشل الرفع',
+        restore_failed: 'فشل الاسترداد', reauth: 'أعد الربط', corrupt: 'نسخة تالفة', empty: 'نسخة فارغة', verifying: 'جاري التحقق…'
+      };
+      const REASON_TXT = {
+        json_parse: 'الملف ماشي JSON صالح', not_object: 'بنية الملف غير صحيحة', no_arrays: 'ما فيه حتى جدول بيانات',
+        newer_schema: 'النسخة من إصدار أحدث من التطبيق', checksum_mismatch: 'بصمة التحقق ما كتطابقش (الملف تبدّل أو تلف)',
+        no_checksum: 'بصمة التحقق ناقصة', size_mismatch: 'حجم الملف ناقص (التنزيل ما كملش)', backup_empty: 'النسخة فارغة (ما فيها حتى سجل)'
+      };
+      const DEFAULT_META = { lastBackupAt: '', lastSyncAt: '', lastChecksum: '', lastFileId: '', lastVerified: false, lastOp: null, issue: '', errDetail: '', hadData: false, userChoseFresh: false, dirty: false, dirtySince: 0 };
+      let meta = (() => { try { return Object.assign({}, DEFAULT_META, JSON.parse(localStorage.getItem(META_KEY) || '{}')); } catch { return { ...DEFAULT_META }; } })();
+      let vcache = (() => { try { return JSON.parse(localStorage.getItem(VERIFY_KEY) || '{}') || {}; } catch { return {}; } })();
+      const S = { busy: null, queue: Promise.resolve(), inspected: false, rows: [], best: null, failCount: 0, nextRetryAt: 0, sensitive: false, promptOpen: false, preJson: '' };
+      let evalTimer = 0, upTimer = 0;
+
+      const saveMeta = () => { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {} };
+      const saveVCache = () => {
+        try {
+          const ids = Object.keys(vcache);
+          if (ids.length > 60) ids.slice(0, ids.length - 60).forEach(k => { delete vcache[k]; });
+          localStorage.setItem(VERIFY_KEY, JSON.stringify(vcache));
+        } catch {}
+      };
+      const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+      const stripSync = (k, v) => (k === 'syncStatus' ? undefined : v);
+      const coded = (code, extra) => Object.assign(new Error(code), { code }, extra || {});
+      const pad = n => String(n).padStart(2, '0');
+      const fmtDT = iso => {
+        const d = new Date(iso);
+        if (!iso || isNaN(d.getTime())) return '—';
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const fmtSize = b => {
+        const n = Number(b);
+        if (!n || n < 0) return '—';
+        if (n < 1024) return n + ' B';
+        if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+        return (n / 1048576).toFixed(2) + ' MB';
+      };
+
+      // ---------- بصمة SHA-256 ----------
+      async function sha256Text(str) {
+        try {
+          if (window.crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch {}
+        return sha256Hex(str);
+      }
+      const coreOf = p => ({
+        appSettings: p.appSettings || {}, transactions: p.transactions || [], clientsStore: p.clientsStore || [],
+        suppliersStore: p.suppliersStore || [], notesStore: p.notesStore || [], workshopPayments: p.workshopPayments || [],
+        workSchedules: p.workSchedules || [], trashStore: p.trashStore || [], extraLocal: p.extraLocal || {}
+      });
+      const checksumOf = p => sha256Text(JSON.stringify(coreOf(p)));
+
+      function dataCounts(p) {
+        const a = k => (Array.isArray(p[k]) ? p[k] : []);
+        const tx = a('transactions');
+        const c = {
+          services: tx.filter(x => x && x.op === 'مدخول جديد').length,
+          clients: a('clientsStore').length,
+          suppliers: a('suppliersStore').length,
+          operations: tx.length,
+          expenses: tx.filter(x => x && x.op === 'مصروف').length,
+          notes: a('notesStore').length,
+          workshop: a('workshopPayments').length,
+          schedules: a('workSchedules').length,
+          trash: a('trashStore').length
+        };
+        c.others = c.notes + c.workshop + c.schedules;
+        c.records = c.operations + c.clients + c.suppliers + c.notes + c.workshop + c.schedules;
+        return c;
+      }
+
+      // ---------- بناء نسخة متسقة من الحالة الحالية ----------
+      async function buildSnapshot() {
+        const base = buildDriveSyncPayload(new Date());
+        const settings = { ...base.appSettings };
+        DEVICE_ONLY.forEach(k => { delete settings[k]; });
+        const extraLocal = {};
+        try { const th = localStorage.getItem(THEME_KEY); if (th) extraLocal[THEME_KEY] = th; } catch {}
+        const raw = {
+          appSettings: settings, transactions: base.transactions, clientsStore: base.clientsStore, suppliersStore: base.suppliersStore,
+          notesStore: base.notesStore, workshopPayments: base.workshopPayments, workSchedules: base.workSchedules, trashStore: base.trashStore, extraLocal
+        };
+        const core = JSON.parse(JSON.stringify(raw, stripSync));
+        const counts = dataCounts(core);
+        const checksum = await checksumOf(core);
+        return { schema: SCHEMA, version: base.version, exportedAt: base.exportedAt, counts, checksum, ...core };
+      }
+
+      // ---------- تحقق شامل من ملف نسخة ----------
+      async function verifyParsed(p) {
+        const res = { ok: false, restorable: false, status: 'corrupt', reasons: [], counts: null, schema: 0, appVersion: '', checksum: '', legacy: false };
+        if (!isObj(p)) { res.reasons.push('not_object'); return res; }
+        res.schema = Number(p.schema) || 0;
+        res.appVersion = String(p.version || '');
+        const ARR = ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments'];
+        if (!ARR.some(k => Array.isArray(p[k]))) { res.reasons.push('no_arrays'); return res; }
+        for (const k of [...ARR, 'workSchedules', 'trashStore']) {
+          if (p[k] == null) continue;
+          if (!Array.isArray(p[k])) { res.reasons.push('bad_' + k); continue; }
+          if (p[k].some(x => !isObj(x))) res.reasons.push('bad_items_' + k);
+        }
+        if (res.reasons.length) return res;
+        const counts = dataCounts(p);
+        res.counts = counts;
+        if (p.schema != null) {
+          if (Number(p.schema) > SCHEMA) { res.status = 'unsupported'; res.reasons.push('newer_schema'); return res; }
+          if (isObj(p.counts)) {
+            for (const k of Object.keys(counts)) {
+              if (p.counts[k] != null && Number(p.counts[k]) !== counts[k]) res.reasons.push('count_mismatch_' + k);
+            }
+          }
+          if (!p.checksum) res.reasons.push('no_checksum');
+          else {
+            res.checksum = await checksumOf(p);
+            if (res.checksum !== p.checksum) res.reasons.push('checksum_mismatch');
+          }
+          if (res.reasons.length) return res;
+        } else {
+          res.legacy = true;
+        }
+        res.ok = true;
+        res.restorable = counts.records > 0;
+        res.status = counts.records === 0 ? 'empty' : (res.legacy ? 'legacy_ok' : 'ok');
+        return res;
+      }
+      const reasonsText = rs => (rs || []).map(r => REASON_TXT[r] || r).join(' • ');
+
+      // ---------- Google Drive (مجلد التطبيق الخاص appDataFolder) ----------
+      async function listAll() {
+        const out = [];
+        let pageToken = '';
+        for (let i = 0; i < 6; i++) {
+          const url = `${API}/drive/v3/files?spaces=appDataFolder&pageSize=100&orderBy=modifiedTime%20desc` +
+            `&fields=${encodeURIComponent('nextPageToken,files(id,name,modifiedTime,size,appProperties)')}` +
+            `&q=${encodeURIComponent("trashed=false and name contains 'ibra-4fil-'")}` + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+          const res = await IBraDrive.api(url);
+          const j = await res.json();
+          (j.files || []).forEach(f => { if (/\.json$/i.test(f.name || '')) out.push(f); });
+          if (!j.nextPageToken) break;
+          pageToken = j.nextPageToken;
+        }
+        return out;
+      }
+      function rowFromFile(f) {
+        const ap = f.appProperties || {};
+        const isSnap = String(f.name).startsWith(SNAP_PREFIX);
+        const ts = ap.ts || f.modifiedTime || '';
+        const row = {
+          id: f.id, name: f.name, kind: isSnap ? 'snap' : 'legacy', mod: f.modifiedTime || '', ts, size: f.size != null ? Number(f.size) : null,
+          schema: Number(ap.sc) || 0, appVer: ap.av || '', counts: null, records: null, state: 'unknown', verifiedAt: '', reasons: []
+        };
+        if (ap.ck) {
+          row.counts = {
+            services: +ap.sv || 0, clients: +ap.cl || 0, suppliers: +ap.su || 0, operations: +ap.op || 0, expenses: +ap.ex || 0,
+            others: +ap.ot || 0, trash: +ap.tr || 0, records: +ap.rec || 0
+          };
+          row.records = row.counts.records;
+          row.checksum = ap.ck;
+        }
+        const c = vcache[f.id];
+        if (c && c.mod === row.mod) {
+          row.state = c.status === 'ok' || c.status === 'legacy_ok' ? 'ok' : (c.status === 'empty' ? 'empty' : 'corrupt');
+          row.verifiedAt = c.at; row.reasons = c.reasons || []; row.legacyFile = !!c.legacy;
+          if (c.counts) { row.counts = c.counts; row.records = c.counts.records; }
+          if (c.schema) row.schema = c.schema;
+          if (c.appVer) row.appVer = c.appVer;
+          row.fromCache = true;
+        } else if (ap.v === '1' && row.records != null) {
+          row.state = row.records === 0 ? 'empty' : 'ok';
+          row.verifiedAt = ap.vt || '';
+        }
+        return row;
+      }
+      function sortRows(rows) { return rows.sort((a, b) => new Date(b.ts || b.mod).getTime() - new Date(a.ts || a.mod).getTime()); }
+
+      async function downloadText(row) {
+        const res = await IBraDrive.api(`${API}/drive/v3/files/${encodeURIComponent(row.id)}?alt=media`);
+        const text = await res.text();
+        const bytes = new TextEncoder().encode(text).length;
+        const sizeMismatch = row.size != null && row.size > 0 && bytes !== row.size;
+        return { text, bytes, sizeMismatch };
+      }
+      async function verifyRemote(row, force) {
+        const c = vcache[row.id];
+        if (!force && c && c.mod === row.mod) return c;
+        const dl = await downloadText(row);
+        let res;
+        try { res = await verifyParsed(JSON.parse(dl.text)); } catch { res = { ok: false, restorable: false, status: 'corrupt', reasons: ['json_parse'], counts: null, schema: 0, appVersion: '', checksum: '', legacy: false }; }
+        if (dl.sizeMismatch) { res.ok = false; res.restorable = false; res.status = 'corrupt'; res.reasons.push('size_mismatch'); }
+        const out = { mod: row.mod, ok: res.ok, restorable: !!res.restorable, status: res.status, at: new Date().toISOString(), counts: res.counts, schema: res.schema, appVer: res.appVersion, checksum: res.checksum, reasons: res.reasons, legacy: res.legacy, bytes: dl.bytes };
+        vcache[row.id] = out;
+        saveVCache();
+        return out;
+      }
+
+      async function inspectRemote() {
+        const files = await listAll();
+        S.rows = sortRows(files.map(rowFromFile));
+        S.inspected = true;
+        return S.rows;
+      }
+      // أحسن نسخة صالحة وغير فارغة: كنتحقق فعليا من الملفات (تنزيل + فحص) مرتبة من الأحدث
+      async function pickBestRestorable(rows, limit = 6) {
+        let checked = 0, best = null, richest = null;
+        for (const r of rows) {
+          if (r.state === 'corrupt' || r.state === 'empty' || r.records === 0) continue;
+          if (checked >= limit && best) break;
+          let v;
+          try {
+            if (r.state === 'ok' && r.records > 0) v = { restorable: true, counts: r.counts };
+            else { checked++; v = await verifyRemote(r); }
+          } catch (e) { if (classify(e) !== 'upload_failed') throw e; continue; }
+          if (v && v.restorable) {
+            const row = { ...r, counts: v.counts || r.counts, records: (v.counts || r.counts || {}).records, state: 'ok' };
+            if (!best) best = row;
+            if (!richest || (row.records || 0) > (richest.records || 0)) richest = row;
+            if (checked >= limit) break;
+          }
+        }
+        return { best, richest: richest && best && richest.id !== best.id && (best.records || 0) < 0.5 * (richest.records || 0) ? richest : null };
+      }
+
+      function classify(e) {
+        const m = String((e && (e.code || e.message)) || e || '');
+        if (/needs_consent|drive_401|drive_403|api_4|api_12501|api_10|UNREGISTERED|user_cancelled|invalid_grant/i.test(m)) return 'reauth';
+        if (navigator.onLine === false || /failed to fetch|networkerror|network error|load failed|timeout|ERR_INTERNET/i.test(m) || (e && e.name === 'TypeError')) return 'offline';
+        if (/backup_corrupt|verify_failed|checksum/i.test(m)) return 'corrupt';
+        if (/backup_empty/i.test(m)) return 'empty';
+        return 'upload_failed';
+      }
+
+      async function uploadAndVerify(snap) {
+        const text = JSON.stringify(snap);
+        const d = new Date(snap.exportedAt);
+        const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+        const name = `${SNAP_PREFIX}${stamp}-${Math.random().toString(36).slice(2, 5)}.json`;
+        const c = snap.counts;
+        const props = {
+          sc: String(SCHEMA), av: String(snap.version || ''), ts: snap.exportedAt, ck: snap.checksum, v: '0',
+          rec: String(c.records), sv: String(c.services), cl: String(c.clients), su: String(c.suppliers),
+          op: String(c.operations), ex: String(c.expenses), ot: String(c.others), tr: String(c.trash)
+        };
+        const meta0 = JSON.stringify({ name, parents: ['appDataFolder'], mimeType: 'application/json', appProperties: props });
+        const boundary = 'ibra4fil_' + Date.now() + Math.random().toString(36).slice(2);
+        const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta0}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${text}\r\n--${boundary}--`;
+        const res = await IBraDrive.api(`${API}/upload/drive/v3/files?uploadType=multipart&fields=${encodeURIComponent('id,name,size,modifiedTime,appProperties')}`, {
+          method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body
+        });
+        const created = await res.json();
+        if (!created || !created.id) throw coded('upload_failed', { detail: 'no_file_id' });
+        // التحقق الفعلي: نزّل الملف من Drive وقارنو مع لي رفعنا
+        setBusy('verifying');
+        try {
+          const row = rowFromFile(created);
+          const dl = await downloadText(row);
+          let okRemote = !dl.sizeMismatch && dl.text === text;
+          if (okRemote) {
+            const v = await verifyParsed(JSON.parse(dl.text));
+            okRemote = v.ok && v.restorable && v.checksum === snap.checksum && v.counts.records === snap.counts.records;
+          }
+          if (!okRemote) throw coded('verify_failed');
+          await IBraDrive.api(`${API}/drive/v3/files/${encodeURIComponent(created.id)}?fields=id`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ appProperties: { v: '1', vt: new Date().toISOString() } })
+          });
+          vcache[created.id] = { mod: created.modifiedTime, ok: true, restorable: true, status: 'ok', at: new Date().toISOString(), counts: snap.counts, schema: SCHEMA, appVer: snap.version, checksum: snap.checksum, reasons: [], legacy: false, bytes: dl.bytes };
+          saveVCache();
+        } catch (e) {
+          // ملف ما تحققناش منو: نحيدوه باش ما يتخلطش مع النسخ السليمة
+          try { await IBraDrive.api(`${API}/drive/v3/files/${encodeURIComponent(created.id)}`, { method: 'DELETE' }); } catch {}
+          throw e;
+        }
+        return created;
+      }
+
+      // الاحتفاظ: آخر 10 + آخر نسخة لكل يوم (7 أيام) + أغنى نسخة فآخر 30 يوم + آخر نسختين سليمتين غير فارغتين
+      async function prune() {
+        let rows;
+        try { rows = sortRows((await listAll()).map(rowFromFile)); } catch { return; }
+        const snaps = rows.filter(r => r.kind === 'snap');
+        if (snaps.length <= 10) return;
+        const keep = new Set();
+        snaps.slice(0, 10).forEach(r => keep.add(r.id));
+        const days = new Set();
+        for (const r of snaps) {
+          const k = String(r.ts).slice(0, 10);
+          if (!days.has(k) && days.size < 7) { days.add(k); keep.add(r.id); }
+        }
+        const cutoff = Date.now() - 30 * 86400000;
+        let peak = null;
+        snaps.forEach(r => { if (r.records != null && new Date(r.ts).getTime() >= cutoff && (!peak || r.records > peak.records)) peak = r; });
+        if (peak) keep.add(peak.id);
+        snaps.filter(r => r.state === 'ok' && r.records > 0).slice(0, 2).forEach(r => keep.add(r.id));
+        for (const r of snaps) {
+          if (keep.has(r.id)) continue;
+          try { await IBraDrive.api(`${API}/drive/v3/files/${encodeURIComponent(r.id)}`, { method: 'DELETE' }); delete vcache[r.id]; } catch {}
+        }
+        saveVCache();
+      }
+
+      // ---------- استرداد آمن ----------
+      function liveFull() {
+        return {
+          ts: new Date().toISOString(), appSettings: { ...appSettings },
+          transactions, clientsStore, suppliersStore, notesStore: typeof notesStore !== 'undefined' ? notesStore : [],
+          workshopPayments, trashStore, workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [],
+          theme: (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })()
+        };
+      }
+      function stage(parsed, full) {
+        const dateOr = (v, d) => { const x = v ? new Date(v) : d; return x && !isNaN(x.getTime()) ? x : d; };
+        const list = k => (Array.isArray(parsed[k]) ? parsed[k].filter(isObj) : null);
+        const out = {};
+        const tx = list('transactions');
+        if (tx) out.transactions = tx.map(t0 => {
+          const t = { ...t0 };
+          t.date = dateOr(t.date, new Date());
+          t.op = String(t.op ?? ''); t.party = String(t.party ?? '');
+          ['cashFlow', 'total', 'paid', 'unitAmount', 'pieces'].forEach(k => { t[k] = Number(t[k]) || 0; });
+          t.syncStatus = 'synced';
+          return t;
+        });
+        for (const k of ['clientsStore', 'suppliersStore']) {
+          const l = list(k);
+          if (l) out[k] = l.map(c0 => { const c = { ...c0 }; c.lastOp = c.lastOp ? dateOr(c.lastOp, null) : null; c.syncStatus = 'synced'; return c; });
+        }
+        const nt = list('notesStore');
+        if (nt) out.notesStore = nt.map(n0 => { const n = { ...n0 }; n.date = dateOr(n.date, new Date()); return n; });
+        const wp = list('workshopPayments');
+        if (wp) out.workshopPayments = wp.map(p => ({ ...p, syncStatus: 'synced' }));
+        const tr = list('trashStore'); if (tr) out.trashStore = tr.map(x => ({ ...x }));
+        const ws = list('workSchedules'); if (ws) out.workSchedules = ws.map(x => ({ ...x }));
+        if (isObj(parsed.appSettings)) {
+          const s = { ...parsed.appSettings };
+          if (!full) DEVICE_ONLY.forEach(k => { delete s[k]; });
+          out.settings = s;
+        }
+        const th = (parsed.extraLocal && parsed.extraLocal[THEME_KEY]) || (full ? parsed.theme : null);
+        if (th) out.theme = th;
+        return out;
+      }
+      function applyStaged(st) {
+        const rep = (arr, nv) => { if (nv && arr) { arr.length = 0; nv.forEach(x => arr.push(x)); } };
+        rep(transactions, st.transactions); rep(clientsStore, st.clientsStore); rep(suppliersStore, st.suppliersStore);
+        if (typeof notesStore !== 'undefined') rep(notesStore, st.notesStore);
+        rep(workshopPayments, st.workshopPayments); rep(trashStore, st.trashStore);
+        if (typeof workSchedules !== 'undefined') rep(workSchedules, st.workSchedules);
+        if (st.settings) Object.assign(appSettings, st.settings);
+        if (st.theme) { try { localStorage.setItem(THEME_KEY, st.theme); } catch {} }
+        persistAppSettings(); saveCoreStores(true); saveWorkshopPayments(true); saveTrashStore(); saveWorkSchedules(true);
+      }
+      function persistedCounts() {
+        const n = key => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v.length : -1; } catch { return -1; } };
+        return { transactions: n('ibra-4fil-transactions'), clientsStore: n('ibra-4fil-clients'), suppliersStore: n('ibra-4fil-suppliers'), notesStore: n('ibra-4fil-notes'), workshopPayments: n('ibra-4fil-workshop-payments'), trashStore: n('ibra-4fil-trash'), workSchedules: n(WORK_SCHEDULES_KEY) };
+      }
+      function persistedMatches(st) {
+        const same = (key, arr) => { try { return localStorage.getItem(key) === JSON.stringify(arr); } catch { return false; } };
+        if (st.transactions && !same('ibra-4fil-transactions', transactions)) return false;
+        if (st.clientsStore && !same('ibra-4fil-clients', clientsStore)) return false;
+        if (st.suppliersStore && !same('ibra-4fil-suppliers', suppliersStore)) return false;
+        if (st.notesStore && typeof notesStore !== 'undefined' && !same('ibra-4fil-notes', notesStore)) return false;
+        if (st.workshopPayments && !same('ibra-4fil-workshop-payments', workshopPayments)) return false;
+        const pc = persistedCounts();
+        if (st.trashStore && pc.trashStore !== st.trashStore.length) return false;
+        if (st.workSchedules && pc.workSchedules !== st.workSchedules.length) return false;
+        return true;
+      }
+      function refreshAfterRestore() {
+        try { applyVisualEffects(); } catch {}
+        try { if (typeof syncAccountShareModeUI === 'function') syncAccountShareModeUI(); } catch {}
+        try { syncSettingsSubtexts(); } catch {}
+        try { if (typeof renderKpis === 'function') renderKpis(); } catch {}
+        try { if (typeof renderRecentOps === 'function') renderRecentOps(); } catch {}
+        try { IbraAlarmEngine.rescheduleAllWorkAlarms(); } catch {}
+        try { if (typeof activeTab !== 'undefined' && activeTab !== 'dashboard' && typeof renderTabView === 'function') renderTabView(); } catch {}
+        paint();
+      }
+      // الاستبدال النهائي: نسخة حماية ← تجهيز ← تطبيق ← فحص ← (تراجع تلقائي إلا فشل شي حاجة)
+      function applyRestore(parsed) {
+        const staged = stage(parsed, false);
+        const before = JSON.stringify(liveFull());
+        try { localStorage.setItem(PRE_KEY, before); } catch { /* غير فالذاكرة */ }
+        S.preJson = before;
+        try { localStorage.setItem(JOURNAL_KEY, JSON.stringify({ state: 'applying', ts: Date.now() })); } catch {}
+        try {
+          applyStaged(staged);
+          if (!persistedMatches(staged)) throw coded('persist_mismatch');
+          if (staged.transactions && transactions.length !== staged.transactions.length) throw coded('memory_mismatch');
+        } catch (e) {
+          rollbackFrom(before);
+          try { localStorage.removeItem(JOURNAL_KEY); } catch {}
+          throw coded('restore_failed', { detail: String((e && e.message) || e) });
+        }
+        try { localStorage.removeItem(JOURNAL_KEY); } catch {}
+        refreshAfterRestore();
+        return { counts: dataCounts({ transactions, clientsStore, suppliersStore, notesStore: typeof notesStore !== 'undefined' ? notesStore : [], workshopPayments, workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [], trashStore }) };
+      }
+      function rollbackFrom(json) {
+        try {
+          const st = stage(JSON.parse(json), true);
+          // البيانات الفارغة فالنسخة كتبقى كتعوض (الحالة الأصلية كانت فارغة ممكن)
+          ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments', 'trashStore', 'workSchedules'].forEach(k => { if (!st[k]) st[k] = []; });
+          applyStaged(st);
+          refreshAfterRestore();
+          return true;
+        } catch (e) { console.error('rollback failed', e); return false; }
+      }
+      function recoverInterrupted() {
+        let j = null;
+        try { j = JSON.parse(localStorage.getItem(JOURNAL_KEY) || 'null'); } catch {}
+        if (!j) return false;
+        let pre = null;
+        try { pre = localStorage.getItem(PRE_KEY); } catch {}
+        try { localStorage.removeItem(JOURNAL_KEY); } catch {}
+        if (pre && rollbackFrom(pre)) { setTimeout(() => { try { showToast('آخر استرداد ما كملش — رجّعنا بياناتك كيف كانت', 'info'); } catch {} }, 1200); return true; }
+        return false;
+      }
+
+      // ---------- الحالة والجدولة ----------
+      function unsyncedItems() {
+        let n = 0;
+        [transactions, clientsStore, suppliersStore, workshopPayments, typeof workSchedules !== 'undefined' ? workSchedules : []].forEach(arr => arr.forEach(x => { if (x && x.syncStatus && x.syncStatus !== 'synced') n++; }));
+        return n;
+      }
+      const pendingCount = () => (meta.dirty ? Math.max(1, unsyncedItems()) : unsyncedItems());
+      const driveReady = () => IBraDrive.enabled() && IBraDrive.isLinked();
+      function status() {
+        let code;
+        if (S.busy === 'restoring') code = 'restoring';
+        else if (S.busy === 'uploading') code = 'uploading';
+        else if (S.busy === 'verifying') code = 'verifying';
+        else if (!driveReady()) code = 'unlinked';
+        else if (navigator.onLine === false) code = 'offline';
+        else if (meta.issue === 'reauth') code = 'reauth';
+        else if (meta.issue === 'corrupt') code = 'corrupt';
+        else if (meta.issue === 'empty') code = 'empty';
+        else if (meta.issue === 'restore_failed') code = 'restore_failed';
+        else if (meta.issue === 'upload_failed') code = 'upload_failed';
+        else if (meta.dirty || meta.needsRestore) code = 'pending';
+        else code = 'synced';
+        const syncing = code === 'uploading' || code === 'restoring' || code === 'verifying';
+        return { code, label: SHORT[code], title: TXT[code], kind: syncing ? 'syncing' : (code === 'synced' ? 'synced' : 'failed'), warn: code === 'pending' || code === 'offline' || code === 'unlinked' };
+      }
+      function paint() {
+        try { if (typeof syncTopDriveBtn === 'function') syncTopDriveBtn(); } catch {}
+        try { if (S.onPaint) S.onPaint(); } catch {}
+      }
+      function setBusy(b) { S.busy = b; paint(); }
+      function setIssue(issue, err, op) {
+        meta.issue = issue;
+        meta.errDetail = err ? String((err && (err.detail || err.message)) || err).slice(0, 160) : '';
+        if (op) meta.lastOp = { type: op, ok: false, at: new Date().toISOString(), error: issue, detail: meta.errDetail };
+        saveMeta();
+        try { if (err) IBraDrive.noteError(err); } catch {}
+      }
+      function markItemsSynced() {
+        [transactions, clientsStore, suppliersStore, workshopPayments, typeof workSchedules !== 'undefined' ? workSchedules : []].forEach(arr => arr.forEach(x => { if (x) x.syncStatus = 'synced'; }));
+        try { refreshAllSyncViews(); } catch {}
+      }
+      function markItemsFailed() {
+        [transactions, clientsStore, suppliersStore, workshopPayments].forEach(arr => arr.forEach(x => { if (x && x.syncStatus && x.syncStatus !== 'synced') x.syncStatus = 'failed'; }));
+        try { refreshAllSyncViews(true); } catch {}
+      }
+      const noteDataPresence = snap => { if (snap.counts.records > 0 && !meta.hadData) { meta.hadData = true; saveMeta(); } };
+
+      const sigs = {};
+      function noteIfChanged(key, sig, opts) {
+        if (sigs[key] === sig) return;
+        sigs[key] = sig;
+        noteChanged(opts || {});
+      }
+      function noteSettings() {
+        const s = { ...appSettings };
+        DEVICE_ONLY.forEach(k => { delete s[k]; });
+        noteIfChanged('settings', JSON.stringify(s));
+      }
+      function noteChanged(opts = {}) {
+        if (opts.sensitive) S.sensitive = true;
+        clearTimeout(evalTimer);
+        evalTimer = setTimeout(evaluate, opts.sensitive ? 500 : 2500);
+      }
+      async function evaluate() {
+        if (S.busy) { evalTimer = setTimeout(evaluate, 2000); return; }
+        let snap;
+        try { snap = await buildSnapshot(); } catch { return; }
+        noteDataPresence(snap);
+        if (snap.counts.records === 0) { if (driveReady() && navigator.onLine !== false) run('auto'); else paint(); return; }
+        if (snap.checksum === meta.lastChecksum && meta.lastVerified) {
+          if (meta.dirty || unsyncedItems()) { meta.dirty = false; saveMeta(); markItemsSynced(); }
+          paint();
+          return;
+        }
+        if (!meta.dirty) { meta.dirty = true; meta.dirtySince = Date.now(); saveMeta(); }
+        paint();
+        if (snap.checksum !== S.lastEvalChecksum || !S.upScheduled) {
+          S.lastEvalChecksum = snap.checksum;
+          scheduleUpload(S.sensitive ? 1200 : 7000);
+        }
+        S.sensitive = false;
+      }
+      function scheduleUpload(delay) {
+        S.upScheduled = true;
+        const now = Date.now();
+        const maxLeft = Math.max(0, (meta.dirtySince || now) + 60000 - now);
+        const gap = Math.max(0, S.nextRetryAt - now);
+        clearTimeout(upTimer);
+        upTimer = setTimeout(() => { S.upScheduled = false; run('auto'); }, Math.max(Math.min(delay, maxLeft), gap));
+      }
+      function run(origin, opts) {
+        const p = S.queue.then(() => cycle(origin, opts || {}), () => cycle(origin, opts || {}));
+        S.queue = p.catch(() => {});
+        return p;
+      }
+
+      async function handleEmptyLocal(user) {
+        // ما كاينة حتى بيانات محلية: ما كنرفعو والو أبدا
+        if (!driveReady() || navigator.onLine === false) { paint(); return false; }
+        let rows;
+        try { rows = S.inspected ? S.rows : await inspectRemote(); } catch (e) { handleFail(e, 'upload', user); return false; }
+        let pick;
+        try { pick = await pickBestRestorable(rows); } catch (e) { handleFail(e, 'upload', user); return false; }
+        if (pick.best && !meta.userChoseFresh) {
+          meta.needsRestore = true; meta.issue = ''; saveMeta(); paint();
+          offerRestore(pick);
+          return false;
+        }
+        if (meta.hadData && !pick.best) {
+          setIssue('empty', null, 'upload');
+          meta.lastOp.error = 'backup_empty';
+          saveMeta(); paint();
+          if (user) showToast(TXT.empty, 'warning');
+        } else {
+          meta.issue = ''; meta.needsRestore = false; saveMeta(); paint();
+          if (user) showToast('ما كاين والو باش يتنسخ بعد', 'info');
+        }
+        return false;
+      }
+      function handleFail(e, op, user) {
+        const cls = classify(e);
+        S.failCount++;
+        S.nextRetryAt = Date.now() + [30000, 120000, 600000, 1800000][Math.min(S.failCount - 1, 3)];
+        if (cls === 'offline') { meta.issue = ''; saveMeta(); }
+        else if (cls === 'reauth') setIssue('reauth', e, op);
+        else if (cls === 'corrupt') setIssue('corrupt', e, op);
+        else setIssue(op === 'restore' ? 'restore_failed' : 'upload_failed', e, op);
+        if (cls !== 'offline') markItemsFailed();
+        setBusy(null);
+        if (user) showToast(cls === 'offline' ? TXT.offline : (meta.issue ? TXT[meta.issue === 'corrupt' ? 'corrupt' : meta.issue] || TXT.upload_failed : TXT.upload_failed), 'warning');
+        if (cls === 'offline' || cls === 'upload_failed') scheduleUpload(0);
+      }
+
+      async function cycle(origin, opts) {
+        const user = origin === 'user';
+        if (!driveReady()) { paint(); if (user) showToast(TXT.unlinked, 'warning'); return false; }
+        if (navigator.onLine === false) { paint(); if (user) showToast(TXT.offline, 'warning'); return false; }
+        setBusy('verifying');
+        let snap;
+        try { snap = await buildSnapshot(); } catch (e) { handleFail(e, 'upload', user); return false; }
+        noteDataPresence(snap);
+        if (snap.counts.records === 0) { setBusy(null); await handleEmptyLocal(user); return false; }
+        if (!S.inspected || opts.reinspect) {
+          try { await inspectRemote(); } catch (e) { handleFail(e, 'upload', user); return false; }
+        }
+        if (snap.checksum === meta.lastChecksum && meta.lastVerified && !opts.force) {
+          meta.dirty = false; meta.lastSyncAt = new Date().toISOString(); meta.issue = ''; saveMeta();
+          markItemsSynced(); setBusy(null);
+          if (user) showToast('تمت المزامنة — تم التحقق من النسخة ✓', 'success');
+          return true;
+        }
+        setBusy('uploading');
+        try {
+          const saved = await uploadAndVerify(snap);
+          const now = new Date();
+          meta.lastBackupAt = now.toISOString(); meta.lastSyncAt = meta.lastBackupAt; meta.lastChecksum = snap.checksum; meta.lastFileId = saved.id;
+          meta.lastVerified = true; meta.issue = ''; meta.errDetail = ''; meta.dirty = false; meta.needsRestore = false;
+          meta.lastOp = { type: 'upload', ok: true, at: meta.lastBackupAt, counts: snap.counts, fileId: saved.id };
+          S.failCount = 0; S.nextRetryAt = 0;
+          appSettings.lastBackupStamp = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+          persistAppSettings();
+          saveMeta();
+          try { IBraDrive.noteOk(); } catch {}
+          markItemsSynced();
+          setBusy(null);
+          S.inspected = false;
+          prune().catch(() => {});
+          if (user) showToast('تمت المزامنة — تم التحقق من النسخة ✓', 'success');
+          return true;
+        } catch (e) {
+          handleFail(e, 'upload', user);
+          return false;
+        }
+      }
+
+      // ---------- واجهات (نوافذ) ----------
+      const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function dlg(title, html) {
+        const ov = document.createElement('div');
+        ov.className = 'bk-ov';
+        ov.dir = 'rtl';
+        ov.innerHTML = '<div class="bk-card" role="dialog" aria-modal="true"><div class="bk-head"><b class="bk-title"></b><button type="button" class="bk-x" aria-label="إغلاق">✕</button></div><div class="bk-body"></div></div>';
+        ov.querySelector('.bk-title').textContent = title;
+        const body = ov.querySelector('.bk-body');
+        body.innerHTML = html;
+        const api = { ov, body, closed: false, close() { if (api.closed) return; api.closed = true; ov.remove(); if (api.onClose) api.onClose(); } };
+        ov.querySelector('.bk-x').addEventListener('click', api.close);
+        ov.addEventListener('click', e => { if (e.target === ov) api.close(); });
+        document.body.appendChild(ov);
+        return api;
+      }
+      function countsGrid(c) {
+        if (!c) return '<div class="bk-note">عدّادات المحتوى غير معروفة (خاص التحقق من النسخة)</div>';
+        const cell = (l, v) => `<div class="bk-cell"><b>${E(v)}</b><span>${E(l)}</span></div>`;
+        return `<div class="bk-grid">${cell('الخدمات', c.services)}${cell('العملاء', c.clients)}${cell('الموردون', c.suppliers)}${cell('العمليات المالية', c.operations)}${cell('المصاريف', c.expenses)}${cell('سجلات أخرى', c.others)}</div>`;
+      }
+      function confirmDlg(title, html, okText, cancelText) {
+        return new Promise(resolve => {
+          const d = dlg(title, `${html}<div class="bk-actions"><button type="button" class="bk-btn" data-ok>${E(okText || 'تأكيد')}</button><button type="button" class="bk-btn ghost" data-no>${E(cancelText || 'إلغاء')}</button></div>`);
+          let done = false;
+          const fin = v => { if (done) return; done = true; d.close(); resolve(v); };
+          d.body.querySelector('[data-ok]').addEventListener('click', () => fin(true));
+          d.body.querySelector('[data-no]').addEventListener('click', () => fin(false));
+          d.onClose = () => fin(false);
+        });
+      }
+      function stateBadge(r) {
+        if (r.state === 'ok') return `<span class="bk-b ok">✓ سليمة${r.verifiedAt ? ' · تم التحقق' : ''}</span>`;
+        if (r.state === 'corrupt') return '<span class="bk-b bad">✕ تالفة</span>';
+        if (r.state === 'empty') return '<span class="bk-b mute">فارغة</span>';
+        return '<span class="bk-b warn">⚠ غير محققة بعد</span>';
+      }
+
+      // ---------- نافذة الحالة ----------
+      function openStatus() {
+        const d = dlg('حالة المزامنة والنسخ الاحتياطي', '');
+        const render = () => {
+          const st = status();
+          const linked = driveReady();
+          const online = navigator.onLine !== false;
+          const op = meta.lastOp;
+          const opTxt = !op ? '—' : `${op.type === 'restore' ? 'استرداد' : 'رفع نسخة'} — ${op.ok ? '✓ نجحت' : '✕ فشلت'} (${fmtDT(op.at)})`;
+          const err = meta.issue ? (TXT[meta.issue === 'empty' ? 'empty' : meta.issue] || '') + (meta.errDetail ? ` — ${meta.errDetail}` : '') : '';
+          const kv = (k, v, cls) => `<div class="bk-kv"><span>${E(k)}</span><b class="${cls || ''}">${E(v)}</b></div>`;
+          d.body.innerHTML =
+            `<div class="bk-state ${st.kind}${st.warn ? ' warn' : ''}">${E(st.title)}</div>` +
+            kv('اتصال الإنترنت', online ? 'متصل' : 'غير متصل', online ? 'ok' : 'bad') +
+            kv('حساب Google', linked ? (meta.issue === 'reauth' ? 'يحتاج إعادة ربط' : 'مربوط') : 'غير مربوط', linked && meta.issue !== 'reauth' ? 'ok' : 'bad') +
+            kv('آخر نسخة احتياطية ناجحة', meta.lastBackupAt ? fmtDT(meta.lastBackupAt) : '—') +
+            kv('آخر مزامنة ناجحة', meta.lastSyncAt ? fmtDT(meta.lastSyncAt) : '—') +
+            kv('تغييرات فالانتظار', String(pendingCount())) +
+            kv('آخر عملية', opTxt, op && !op.ok ? 'bad' : '') +
+            (err ? `<div class="bk-err">سبب الخطأ: ${E(err)}</div>` : '') +
+            '<div class="bk-actions">' +
+              (linked ? `<button type="button" class="bk-btn" data-act="retry"${S.busy ? ' disabled' : ''}>${st.code === 'synced' ? 'تحقق / مزامنة الآن' : 'إعادة المحاولة'}</button>` : '<button type="button" class="bk-btn" data-act="connect">ربط حساب Google</button>') +
+              (linked && (meta.issue === 'reauth') ? '<button type="button" class="bk-btn" data-act="connect">إعادة ربط الحساب</button>' : '') +
+              '<button type="button" class="bk-btn ghost" data-act="history">سجل النسخ (آخر 5)</button>' +
+            '</div>';
+        };
+        render();
+        S.onPaint = () => { if (d.closed) { S.onPaint = null; return; } render(); };
+        d.onClose = () => { S.onPaint = null; };
+        d.body.addEventListener('click', async e => {
+          const b = e.target.closest('[data-act]');
+          if (!b) return;
+          if (b.dataset.act === 'retry') { run('user', { reinspect: true }); }
+          else if (b.dataset.act === 'history') { d.close(); openHistory(false); }
+          else if (b.dataset.act === 'connect') { await reconnect(); render(); }
+        });
+      }
+      async function reconnect() {
+        if (!IBraDrive.enabled()) { showToast(t('set_bkp_drive_unavail'), 'info'); return false; }
+        try {
+          await IBraDrive.connect();
+          appSettings.backupConnected = true;
+          persistAppSettings();
+          try { syncSettingsSubtexts(); } catch {}
+          meta.issue = ''; saveMeta();
+          showToast('تربط حساب Google بنجاح', 'success');
+          afterConnect();
+          return true;
+        } catch { showToast(IBraDrive.lastErrorShort(), 'warning'); paint(); return false; }
+      }
+
+      // ---------- سجل آخر 5 نسخ ----------
+      async function openHistory(showAll) {
+        const d = dlg('سجل النسخ الاحتياطية (Google Drive)', '<div class="bk-load">جاري تحميل النسخ من Google Drive…</div>');
+        if (!driveReady()) { d.body.innerHTML = '<div class="bk-empty">حساب Google غير مربوط</div>'; return; }
+        if (navigator.onLine === false) { d.body.innerHTML = '<div class="bk-empty">لا يوجد اتصال بالإنترنت</div>'; return; }
+        let rows;
+        try { rows = await inspectRemote(); } catch (e) {
+          if (!d.closed) d.body.innerHTML = `<div class="bk-empty">تعذر تحميل النسخ: ${E(TXT[classify(e) === 'reauth' ? 'reauth' : classify(e) === 'offline' ? 'offline' : 'upload_failed'])}</div>`;
+          return;
+        }
+        let verifying = false;
+        const shown = () => rows.slice(0, showAll ? 30 : 5);
+        const hasPre = () => { try { return !!localStorage.getItem(PRE_KEY); } catch { return false; } };
+        const render = () => {
+          if (d.closed) return;
+          const list = shown();
+          d.body.innerHTML = (list.length ? list.map(r => {
+            const busyRow = r.verifying;
+            return `<div class="bk-item" data-id="${E(r.id)}">` +
+              `<div class="bk-item-top"><div><b>${E(fmtDT(r.ts || r.mod))}</b><div class="bk-sub">${E(fmtSize(r.size))} · ${r.kind === 'snap' ? 'نسخة تلقائية' : 'نسخة قديمة'}${r.schema ? ' · مخطط v' + E(r.schema) : ' · بدون مخطط'}${r.appVer ? ' · تطبيق ' + E(r.appVer) : ''}</div></div>${busyRow ? '<span class="bk-b warn">جاري التحقق…</span>' : stateBadge(r)}</div>` +
+              countsGrid(r.counts) +
+              `<div class="bk-sub">آخر تحقق: ${r.verifiedAt ? E(fmtDT(r.verifiedAt)) + (r.state === 'ok' ? ' — سليمة' : r.state === 'empty' ? ' — فارغة' : ' — ' + E(reasonsText(r.reasons) || 'تالفة')) : 'لم يتم بعد'} · الرفع: مرفوعة على Drive ✓</div>` +
+              '<div class="bk-actions sm">' +
+                '<button type="button" class="bk-btn ghost sm" data-act="details">التفاصيل</button>' +
+                '<button type="button" class="bk-btn ghost sm" data-act="verify">تحقق من السلامة</button>' +
+                `<button type="button" class="bk-btn sm" data-act="restore"${r.state === 'corrupt' || r.state === 'empty' ? ' disabled' : ''}>استرداد هذه النسخة</button>` +
+              '</div></div>';
+          }).join('') : '<div class="bk-empty">ما كاينة حتى نسخة احتياطية فـ Google Drive</div>') +
+            '<div class="bk-actions">' +
+              (!showAll && rows.length > 5 ? '<button type="button" class="bk-btn ghost" data-act="all">عرض كل النسخ</button>' : '') +
+              (hasPre() ? '<button type="button" class="bk-btn ghost" data-act="undo">تراجع عن آخر استرداد</button>' : '') +
+            '</div>';
+        };
+        render();
+        d.body.addEventListener('click', async e => {
+          const b = e.target.closest('[data-act]');
+          if (!b) return;
+          const act = b.dataset.act;
+          if (act === 'all') { d.close(); openHistory(true); return; }
+          if (act === 'undo') { d.close(); undoLastRestore(); return; }
+          const item = b.closest('[data-id]');
+          const row = item && rows.find(r => r.id === item.dataset.id);
+          if (!row) return;
+          if (act === 'details') { openDetails(row); }
+          else if (act === 'verify') { await verifyOne(row); }
+          else if (act === 'restore') { const out = await restoreRow(row); if (out === 'done') d.close(); else { const c = vcache[row.id]; if (c && c.mod === row.mod) applyV(row, c); render(); } }
+        });
+        const applyV = (row, v) => {
+          row.state = v.status === 'ok' || v.status === 'legacy_ok' ? 'ok' : (v.status === 'empty' ? 'empty' : 'corrupt');
+          row.verifiedAt = v.at; row.reasons = v.reasons || []; if (v.counts) { row.counts = v.counts; row.records = v.counts.records; }
+          if (v.schema) row.schema = v.schema; if (v.appVer) row.appVer = v.appVer;
+        };
+        const verifyOne = async row => {
+          row.verifying = true; render();
+          try { applyV(row, await verifyRemote(row, true)); }
+          catch (e) { showToast(TXT[classify(e) === 'offline' ? 'offline' : 'upload_failed'], 'warning'); }
+          row.verifying = false; render();
+        };
+        // تحقق تلقائي من النسخ المعروضة لي ما تحققناش منها (تنزيل فعلي)
+        if (!verifying) {
+          verifying = true;
+          for (const row of shown()) {
+            if (d.closed) break;
+            if (row.state !== 'unknown') continue;
+            row.verifying = true; render();
+            try { applyV(row, await verifyRemote(row)); } catch { /* كنخليوها غير محققة */ }
+            row.verifying = false; render();
+          }
+        }
+      }
+      function openDetails(row) {
+        const v = vcache[row.id] && vcache[row.id].mod === row.mod ? vcache[row.id] : null;
+        const kv = (k, val) => `<div class="bk-kv"><span>${E(k)}</span><b dir="auto">${E(val)}</b></div>`;
+        const d = dlg('تفاصيل النسخة', '');
+        d.body.innerHTML =
+          kv('التاريخ والساعة', fmtDT(row.ts || row.mod)) + kv('الحجم', fmtSize(row.size)) + kv('اسم الملف', row.name) +
+          kv('النوع', row.kind === 'snap' ? 'نسخة تلقائية (ثابتة)' : 'نسخة قديمة (النظام السابق)') +
+          kv('مخطط النسخة', row.schema ? 'v' + row.schema : 'قديم (بلا مخطط)') + kv('إصدار التطبيق', row.appVer || '—') +
+          kv('الحالة', row.state === 'ok' ? 'سليمة' : row.state === 'empty' ? 'فارغة' : row.state === 'corrupt' ? 'تالفة' : 'غير محققة') +
+          kv('آخر تحقق', row.verifiedAt ? fmtDT(row.verifiedAt) : 'لم يتم') +
+          (row.reasons && row.reasons.length ? kv('سبب المشكل', reasonsText(row.reasons)) : '') +
+          kv('بصمة SHA-256', (v && v.checksum) || row.checksum || '—') + kv('معرّف الملف', row.id) +
+          '<div class="bk-sub" style="margin:8px 0 4px">المحتوى:</div>' + countsGrid(row.counts) +
+          (row.counts ? `<div class="bk-sub">مجموع السجلات: ${E(row.counts.records)} · المحذوفات: ${E(row.counts.trash)}</div>` : '');
+      }
+
+      // ---------- الاسترداد التفاعلي ----------
+      function localCounts() {
+        return dataCounts({ transactions, clientsStore, suppliersStore, notesStore: typeof notesStore !== 'undefined' ? notesStore : [], workshopPayments, workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [], trashStore });
+      }
+      function summaryHtml(label, c) {
+        return `<div class="bk-sub" style="margin:8px 0 4px">${E(label)}:</div>${countsGrid(c)}`;
+      }
+      async function confirmAndApply(parsed, v, srcLabel, warnHtml) {
+        const lc = localCounts();
+        const html = `<div class="bk-note">غادي نبدلو بياناتك الحالية بهاد النسخة. قبل التبديل كنحفظو نسخة حماية من بياناتك الحالية، وإلا فشل شي حاجة كنرجعو كولشي كيف كان.</div>` +
+          (warnHtml || '') + summaryHtml('محتوى النسخة (' + srcLabel + ')', v.counts) + summaryHtml('بياناتك الحالية', lc);
+        if (!(await confirmDlg('تأكيد الاسترداد', html, 'استرداد', 'إلغاء'))) return false;
+        if (!(await requirePin())) return false;
+        setBusy('restoring');
+        await new Promise(r => setTimeout(r, 30));
+        try {
+          const res = applyRestore(parsed);
+          meta.hadData = true; meta.issue = ''; meta.needsRestore = false; meta.errDetail = ''; meta.userChoseFresh = false;
+          meta.lastOp = { type: 'restore', ok: true, at: new Date().toISOString(), counts: res.counts };
+          saveMeta();
+          setBusy(null);
+          showToast(`تم الاسترداد ✓ (${res.counts.services} خدمة · ${res.counts.clients} عميل · ${res.counts.operations} عملية)`, 'success');
+          noteChanged({ sensitive: true });
+          return true;
+        } catch (e) {
+          setIssue('restore_failed', e, 'restore');
+          setBusy(null);
+          showToast(TXT.restore_failed + ' — بياناتك الحالية ما تبدلاتش', 'warning');
+          return false;
+        }
+      }
+      async function restoreRow(row) {
+        if (S.busy) { showToast('كاينة عملية جارية، تسنى شوية', 'info'); return 'failed'; }
+        if (!driveReady()) { showToast(TXT.unlinked, 'warning'); return 'failed'; }
+        setBusy('restoring');
+        let parsed, v;
+        try {
+          const dl = await downloadText(row);
+          setBusy('verifying');
+          try { parsed = JSON.parse(dl.text); } catch { throw coded('backup_corrupt', { reasons: ['json_parse'] }); }
+          v = await verifyParsed(parsed);
+          if (dl.sizeMismatch) { v.ok = false; v.restorable = false; v.status = 'corrupt'; v.reasons.push('size_mismatch'); }
+          vcache[row.id] = { mod: row.mod, ok: v.ok, restorable: !!v.restorable, status: v.status, at: new Date().toISOString(), counts: v.counts, schema: v.schema, appVer: v.appVersion, checksum: v.checksum, reasons: v.reasons, legacy: v.legacy, bytes: dl.bytes };
+          saveVCache();
+          if (!v.ok) throw coded('backup_corrupt', { reasons: v.reasons, unsupported: v.status === 'unsupported' });
+          if (!v.restorable) throw coded('backup_empty');
+        } catch (e) {
+          setBusy(null);
+          const cls = classify(e);
+          if (cls === 'corrupt') {
+            setIssue('corrupt', e, 'restore');
+            vcache[row.id] = { mod: row.mod, ok: false, restorable: false, status: 'corrupt', at: new Date().toISOString(), counts: null, schema: 0, appVer: '', checksum: '', reasons: (e && e.reasons) || ['backup_corrupt'], legacy: false };
+            saveVCache();
+            showToast(e.unsupported ? 'هاد النسخة من إصدار أحدث من التطبيق — حدّث التطبيق' : TXT.corrupt + (e.reasons ? ' — ' + reasonsText(e.reasons) : ''), 'warning');
+            return 'corrupt';
+          }
+          if (cls === 'empty') { vcache[row.id] = { mod: row.mod, ok: true, restorable: false, status: 'empty', at: new Date().toISOString(), counts: null, schema: 0, appVer: '', checksum: '', reasons: [], legacy: false }; saveVCache(); showToast('هاد النسخة فارغة، ما غاديش نستعملها للاسترداد', 'warning'); return 'corrupt'; }
+          setIssue(cls === 'reauth' ? 'reauth' : 'restore_failed', e, 'restore'); showToast(cls === 'offline' ? TXT.offline : TXT.restore_failed, 'warning');
+          return 'failed';
+        }
+        setBusy(null);
+        return (await confirmAndApply(parsed, v, fmtDT(row.ts || row.mod))) ? 'done' : 'cancelled';
+      }
+      async function restoreLatestInteractive() {
+        if (S.busy) { showToast('كاينة عملية جارية، تسنى شوية', 'info'); return false; }
+        if (!driveReady()) { showToast(TXT.unlinked, 'warning'); return false; }
+        if (navigator.onLine === false) { showToast(TXT.offline, 'warning'); return false; }
+        for (let attempt = 0; attempt < 4; attempt++) {
+          setBusy('verifying');
+          let pick;
+          try { const rows = await inspectRemote(); pick = await pickBestRestorable(rows); }
+          catch (e) { const c = classify(e); setIssue(c === 'reauth' ? 'reauth' : 'restore_failed', e, 'restore'); setBusy(null); showToast(c === 'offline' ? TXT.offline : TXT.restore_failed, 'warning'); return false; }
+          setBusy(null);
+          if (!pick.best) { showToast('ما لقيت حتى نسخة سليمة وفيها بيانات فـ Google Drive', 'warning'); return false; }
+          if (pick.richest && attempt === 0) return offerRestore(pick, true);
+          const out = await restoreRow(pick.best);
+          if (out === 'corrupt') continue;   // نسخة تالفة: كنجربو لي بعدها
+          return out === 'done';
+        }
+        return false;
+      }
+      async function importParsedInteractive(parsed) {
+        const v = await verifyParsed(parsed);
+        if (!v.ok) { showToast(v.status === 'unsupported' ? 'هاد الملف من إصدار أحدث من التطبيق' : (t('set_bkp_bad_file') + ' — ' + reasonsText(v.reasons)), 'warning'); return false; }
+        if (!v.restorable) { showToast('هاد الملف فارغ (ما فيه حتى بيانات) — ما غاديش نبدل بيانات بملف فارغ', 'warning'); return false; }
+        return confirmAndApply(parsed, v, 'ملف على الجهاز', '');
+      }
+      async function undoLastRestore() {
+        let pre = null;
+        try { pre = JSON.parse(localStorage.getItem(PRE_KEY) || 'null'); } catch {}
+        if (!pre) { showToast('ما كاينة حتى نسخة حماية', 'info'); return false; }
+        const v = await verifyParsed({ ...pre, appSettings: pre.appSettings });
+        if (!v.ok || !v.restorable) { showToast('نسخة الحماية ما فيها بيانات', 'warning'); return false; }
+        return confirmAndApply(pre, v, 'قبل آخر استرداد (' + fmtDT(pre.ts) + ')', '');
+      }
+      // عرض النسخة المقترحة عند تثبيت جديد/قاعدة فارغة
+      function offerRestore(pick, manual) {
+        return new Promise(resolve => {
+          if (S.promptOpen) { resolve(false); return; }
+          if (!manual && S.promptShown) { resolve(false); return; }
+          S.promptOpen = true; S.promptShown = true;
+          const b = pick.best, r = pick.richest;
+          const card = (row, label) => `<div class="bk-item"><div class="bk-item-top"><div><b>${E(label)}</b><div class="bk-sub">${E(fmtDT(row.ts || row.mod))} · ${E(fmtSize(row.size))}</div></div><span class="bk-b ok">✓ سليمة</span></div>${countsGrid(row.counts)}<div class="bk-actions sm"><button type="button" class="bk-btn sm" data-pick="${E(row.id)}">استرداد هاد النسخة</button></div></div>`;
+          const d = dlg(manual ? 'اختيار النسخة' : 'لقينا نسخة احتياطية فـ Google Drive',
+            `<div class="bk-note">${manual ? 'كاينة نسخة أكبر من آخر نسخة. اختار شكون تسترد.' : 'قاعدة البيانات فهاد الهاتف فارغة، وفـ Drive كاينة نسخة فيها بياناتك. ما غاديش نرفعو والو لـ Drive قبل ما تقرر.'}</div>` +
+            card(b, 'آخر نسخة سليمة') + (r ? card(r, 'نسخة أغنى (سجلات أكثر)') : '') +
+            '<div class="bk-actions">' + (manual ? '' : '<button type="button" class="bk-btn ghost" data-act="history">عرض كل النسخ</button><button type="button" class="bk-btn ghost danger" data-act="fresh">نبدا من جديد</button>') + '</div>');
+          const done = v => { S.promptOpen = false; resolve(v); };
+          d.onClose = () => done(false);
+          d.body.addEventListener('click', async e => {
+            const pk = e.target.closest('[data-pick]');
+            const act = e.target.closest('[data-act]');
+            if (pk) {
+              const row = [b, r].filter(Boolean).find(x => x.id === pk.dataset.pick);
+              d.onClose = null; d.close();
+              const out = await restoreRow(row);
+              done(out === 'done');
+              if (out === 'corrupt') restoreLatestInteractive();
+            } else if (act && act.dataset.act === 'history') { d.onClose = null; d.close(); done(false); openHistory(true); }
+            else if (act && act.dataset.act === 'fresh') {
+              if (await confirmDlg('نبدا من جديد؟', '<div class="bk-note">غادي نخليو التطبيق خاوي. نسخك القديمة كتبقى محفوظة فـ Drive وتقدر ترجع ليها من «سجل النسخ». ما غاديش نرفعو نسخة فارغة.</div>', 'نبدا من جديد', 'رجوع')) {
+                meta.userChoseFresh = true; meta.needsRestore = false; saveMeta(); d.onClose = null; d.close(); paint(); done(false);
+              }
+            }
+          });
+        });
+      }
+
+      // ---------- واجهة عامة ----------
+      function syncNow(user) { return run(user ? 'user' : 'auto', {}); }
+      function afterConnect() { S.inspected = false; S.promptShown = false; meta.issue = ''; saveMeta(); paint(); return run('connect', { reinspect: true }); }
+      function kick() { S.nextRetryAt = 0; S.failCount = 0; paint(); if (!driveReady()) return; if (meta.dirty) run('auto'); else evaluate(); }
+      let started = false;
+      function init() {
+        if (started) return;
+        started = true;
+        recoverInterrupted();
+        window.addEventListener('online', kick);
+        window.addEventListener('offline', paint);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && meta.dirty && driveReady() && navigator.onLine !== false && !S.busy) run('auto'); });
+        setTimeout(() => { evaluate(); }, 1500);
+        paint();
+      }
+      return { init, noteChanged, noteIfChanged, noteSettings, status, paint, syncNow, afterConnect, kick, openStatus, openHistory, restoreLatestInteractive, importParsedInteractive, undoLastRestore, buildSnapshot, verifyParsed, reconnect,
+        info: () => ({ meta: { ...meta }, busy: S.busy, pending: pendingCount() }) };
+    })();
+
 
     // إيقاف الأنيميشن اللانهائية فقط ملي التطبيق ما كيبانش (توفير بطارية وتخفيف الاهتزاز)
     document.addEventListener('visibilitychange', () => {
@@ -15351,7 +16329,7 @@
       saved.forEach(([el, top]) => { el.scrollTop = top; });
     }
 
-    setTimeout(() => { try { if (IBraDrive.enabled() && !!appSettings.backupConnected !== IBraDrive.isLinked()) { appSettings.backupConnected = IBraDrive.isLinked(); persistAppSettings(); if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts(); } } catch {} try { if (IBraDrive.enabled() && IBraDrive.isLinked()) triggerAutoDriveSync(); else syncTopDriveBtn(); } catch {} }, 3000);
+    setTimeout(() => { try { if (IBraDrive.enabled() && !!appSettings.backupConnected !== IBraDrive.isLinked()) { appSettings.backupConnected = IBraDrive.isLinked(); persistAppSettings(); if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts(); } } catch {} try { IbraBackup.init(); } catch (e) { console.error(e); } try { syncTopDriveBtn(); } catch {} }, 3000);
 
     let autoDriveSyncTimer = null;
     let pendingAutoDriveSync = false;
@@ -15369,117 +16347,30 @@
       };
     }
 
+    // المزامنة دابا كتدوز كلها من IbraBackup (تحقق ← رفع ← تحقق من الرفع)
     async function performAutoDriveSyncNow(showSuccessToast = false) {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        pendingAutoDriveSync = true;
-        globalSyncBusy = false;
-        transactions.forEach(x => { if (x && x.syncStatus === 'syncing') x.syncStatus = 'failed'; });
-        clientsStore.forEach(x => { if (x && x.syncStatus === 'syncing') x.syncStatus = 'failed'; });
-        suppliersStore.forEach(x => { if (x && x.syncStatus === 'syncing') x.syncStatus = 'failed'; });
-        workshopPayments.forEach(x => { if (x && x.syncStatus === 'syncing') x.syncStatus = 'failed'; });
-        refreshAllSyncViews();
-        return false;
-      }
-      globalSyncBusy = true;
-      syncTopDriveBtn();
-      try {
-        const d = new Date();
-        const payload = buildDriveSyncPayload(d);
-        const jsonStr = JSON.stringify(payload);
-        // 1. Native Android / Capacitor Google Drive bridge if running inside APK
-        if (window.AndroidDriveBridge && typeof window.AndroidDriveBridge.uploadBackup === 'function') {
-          await Promise.resolve(window.AndroidDriveBridge.uploadBackup(jsonStr));
-        } else if (window.Capacitor?.Plugins?.GoogleDrive && typeof window.Capacitor.Plugins.GoogleDrive.uploadAppData === 'function') {
-          await window.Capacitor.Plugins.GoogleDrive.uploadAppData({ data: jsonStr, fileName: 'ibra-4fil-backup.json' });
-        } else if (typeof window.ibraDriveUpload === 'function') {
-          await window.ibraDriveUpload(jsonStr);
-        } else if (IBraDrive.enabled() && IBraDrive.isLinked()) {
-          await IBraDrive.backup(jsonStr);
-        } else if (window.__ibraDriveToken) {
-          const meta = JSON.stringify({ name: 'ibra-4fil-auto-backup.json', parents: ['appDataFolder'] });
-          const boundary = 'ibra4fil_sync_' + Date.now();
-          const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
-          await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + window.__ibraDriveToken,
-              'Content-Type': 'multipart/related; boundary=' + boundary
-            },
-            body
-          }).then(r => { if (!r.ok) throw new Error('drive_' + r.status); });
-        } else if (IBraDrive.enabled()) {
-          throw new Error('drive_not_linked');
-        } else if (IBraDrive.nativeMissing()) {
-          throw new Error('not implemented');
-        }
-        IBraDrive.noteOk();
-        try { localStorage.removeItem('ibra-4fil-drive-mirror-v1'); } catch {}
-        transactions.forEach(x => { if (x) x.syncStatus = 'synced'; });
-        clientsStore.forEach(x => { if (x) x.syncStatus = 'synced'; });
-        suppliersStore.forEach(x => { if (x) x.syncStatus = 'synced'; });
-        workshopPayments.forEach(x => { if (x) x.syncStatus = 'synced'; });
-        if (typeof workSchedules !== 'undefined') workSchedules.forEach(x => { if (x) x.syncStatus = 'synced'; });
-        appSettings.lastBackupStamp = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-        persistAppSettings();
-        pendingAutoDriveSync = false;
-        setTimeout(() => {
-          globalSyncBusy = false;
-          refreshAllSyncViews();
-          if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts();
-          if (showSuccessToast) showToast(t('sync_all_done_toast'), 'success');
-        }, 520);
-        return true;
-      } catch (err) {
-        pendingAutoDriveSync = true;
-        globalSyncBusy = false;
-        [transactions, clientsStore, suppliersStore, workshopPayments].forEach(arr => arr.forEach(x => { if (x) x.syncStatus = 'failed'; }));
-        refreshAllSyncViews(true);
-        IBraDrive.noteError(err);
-        syncTopDriveBtn();
-        if (showSuccessToast) showToast(IBraDrive.lastErrorShort(), 'warning');
-        return false;
-      }
+      if (!IbraBackup) return false;
+      return IbraBackup.syncNow(!!showSuccessToast);
     }
 
-    function triggerAutoDriveSync() {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        pendingAutoDriveSync = true;
-        syncTopDriveBtn();
-        return;
-      }
-      globalSyncBusy = true;
-      syncTopDriveBtn();
-      clearTimeout(autoDriveSyncTimer);
-      autoDriveSyncTimer = setTimeout(() => {
-        performAutoDriveSyncNow(false);
-      }, 140);
+    function triggerAutoDriveSync(kind) {
+      if (IbraBackup) IbraBackup.noteChanged({ sensitive: kind === 'delete' });
     }
 
     function handleGlobalSyncClick(e) {
-      if (globalSyncBusy) return;
-      if (IBraDrive.enabled() && !IBraDrive.isLinked()) {
-        showToast('Google Drive ما مربوطش، ربطو من هنا', 'warning');
-        try { openSettingSubModal('backup'); } catch {}
-        return;
-      }
       const triggerEl = e && e.currentTarget ? e.currentTarget : navSyncBtn;
       if (typeof triggerMagicPop === 'function' && triggerEl) triggerMagicPop(triggerEl);
-      performAutoDriveSyncNow(true);
+      if (IbraBackup) IbraBackup.openStatus();
     }
     if (kpiSyncBtn) kpiSyncBtn.addEventListener('click', handleGlobalSyncClick);
     if (navSyncBtn) navSyncBtn.addEventListener('click', handleGlobalSyncClick);
-    window.addEventListener('online', () => {
-      syncTopDriveBtn();
-      if (pendingAutoDriveSync || getGlobalSyncState() !== 'synced') {
-        triggerAutoDriveSync();
-      }
-    });
+    window.addEventListener('online', () => { syncTopDriveBtn(); });
     window.addEventListener('offline', syncTopDriveBtn);
 
     async function exportBackupFile() {
       try {
         const d = new Date();
-        const payload = buildDriveSyncPayload(d);
+        const payload = await IbraBackup.buildSnapshot();
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const filename = `ibra-4fil-backup-${toLocalIsoDate(d)}.json`;
         const res = await deliverFile(blob, filename, 'IBRA 4FIL PRO — نسخة احتياطية', 'application/json');
@@ -15487,15 +16378,7 @@
           showToast('تم إلغاء التصدير — ما تحفظ حتى ملف', 'info');
           return;
         }
-        transactions.forEach(x => { x.syncStatus = 'synced'; });
-        clientsStore.forEach(x => { x.syncStatus = 'synced'; });
-        suppliersStore.forEach(x => { x.syncStatus = 'synced'; });
-        workshopPayments.forEach(x => { x.syncStatus = 'synced'; });
-        if (typeof workSchedules !== 'undefined') workSchedules.forEach(x => { x.syncStatus = 'synced'; });
-        appSettings.lastBackupStamp = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-        persistAppSettings();
-        refreshAllSyncViews();
-        if (typeof syncSettingsSubtexts === 'function') syncSettingsSubtexts();
+        // التصدير المحلي ماشي نسخة Drive: ما كنبدلو حتى حالة مزامنة
         showToast(res === 'downloaded' ? 'تم تحميل ملف النسخة الاحتياطية على جهازك' : 'اختار فين تحفظ ملف النسخة (Drive، الملفات، واتساب...) ✓', 'success');
       } catch (e) {
         console.warn(e);
@@ -20255,6 +21138,7 @@
     } catch {}
     function persistAppSettings() {
       try { safeSet(APP_SETTINGS_KEY, JSON.stringify(appSettings)); } catch {}
+      if (IbraBackup) IbraBackup.noteSettings();
     }
 
     // ===== Centralized Localization (I18N) & Moroccan Currency Engine =====
@@ -22088,6 +22972,7 @@
     function saveTrashStore() {
       saveCoreStores();
       try { safeSet('ibra-4fil-trash', JSON.stringify(trashStore)); } catch {}
+      if (IbraBackup) IbraBackup.noteChanged({ sensitive: true });
     }
     function purgeExpiredTrash() {
       if (!appSettings.trashAutoEmpty30d) return 0;
@@ -22615,6 +23500,10 @@
               <button type="button" class="setsub-btn-ghost" id="bkp-restore">${t('set_bkp_restore')}</button>
               <button type="button" class="setsub-btn-ghost" id="bkp-toggle" data-active="${appSettings.backupConnected}">${appSettings.backupConnected ? t('set_connected') : t('set_bkp_connect')}</button>
             </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <button type="button" class="setsub-btn-ghost" id="bkp-status">حالة المزامنة</button>
+              <button type="button" class="setsub-btn-ghost" id="bkp-history">سجل النسخ (آخر 5)</button>
+            </div>
           </div>
           <div class="setsub-note">${t('set_bkp_note')}</div>
           <div class="setsub-box">
@@ -22640,18 +23529,8 @@
         });
         $('#bkp-restore', setsubBody).addEventListener('click', async () => {
           if (IBraDrive.enabled() && appSettings.backupConnected) {
-            try {
-              const txt = await IBraDrive.downloadLatest();
-              if (!txt) { showToast('ما لقيت حتى نسخة فـ Google Drive', 'warning'); return; }
-              const parsed = JSON.parse(txt);
-              const ok = parsed && typeof parsed === 'object' && ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments'].some(k => Array.isArray(parsed[k]));
-              if (!ok) { showToast(t('set_bkp_bad_file'), 'warning'); return; }
-              if (!(await requirePin())) return;
-              if (!(await askConfirm(t('set_bkp_import_conf')))) return;
-              restoreFullBackupData(parsed);
-              openSettingSubModal('backup');
-              showToast(t('set_bkp_import_ok'), 'success');
-            } catch (e) { IBraDrive.noteError(e); showToast(IBraDrive.lastErrorShort(), 'warning'); openSettingSubModal('backup'); }
+            await IbraBackup.restoreLatestInteractive();
+            if (setsubDialog.hasAttribute('data-open')) openSettingSubModal('backup');
             return;
           }
           backupJsonInput.value = ''; backupJsonInput.click();
@@ -22672,11 +23551,13 @@
             persistAppSettings(); syncSettingsSubtexts();
             openSettingSubModal('backup');
             showToast('تربط حساب Google بنجاح', 'success');
-            triggerAutoDriveSync();
+            IbraBackup.afterConnect();
           } catch { showToast(IBraDrive.lastErrorShort(), 'warning'); openSettingSubModal('backup'); }
         });
         $('#bkp-export', setsubBody).addEventListener('click', () => { exportBackupFile(); });
         $('#bkp-import', setsubBody).addEventListener('click', () => { backupJsonInput.value = ''; backupJsonInput.click(); });
+        $('#bkp-status', setsubBody).addEventListener('click', () => { IbraBackup.openStatus(); });
+        $('#bkp-history', setsubBody).addEventListener('click', () => { IbraBackup.openHistory(false); });
 
       } else if (type === 'trash') {
         purgeExpiredTrash();
@@ -23394,14 +24275,8 @@
       r.onload = async () => {
         try {
           const parsed = JSON.parse(String(r.result || '{}'));
-          const looksValid = parsed && typeof parsed === 'object' && !Array.isArray(parsed) &&
-            ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments'].some(k => Array.isArray(parsed[k]));
-          if (!looksValid) { showToast(t('set_bkp_bad_file'), 'warning'); return; }
-          if (!(await requirePin())) return;
-          if (!(await askConfirm(t('set_bkp_import_conf')))) return;
-          restoreFullBackupData(parsed);
-          if (setsubDialog.hasAttribute('data-open')) openSettingSubModal('backup');
-          showToast(t('set_bkp_import_ok'), 'success');
+          const done = await IbraBackup.importParsedInteractive(parsed);
+          if (done && setsubDialog.hasAttribute('data-open')) openSettingSubModal('backup');
         } catch {
           showToast(t('set_bkp_read_err'), 'warning');
         }
