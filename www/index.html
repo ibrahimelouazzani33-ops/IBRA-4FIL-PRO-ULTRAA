@@ -11636,6 +11636,28 @@
 .nav-sync-btn[data-tone="warn"]{color:#fbbf24}
 .nav-sync-btn[data-tone="warn"] .nav-sync-dot{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.9)}
 </style>
+<script>try{var dm=navigator.deviceMemory||8,hc=navigator.hardwareConcurrency||8;if(dm<=4||hc<=4)document.documentElement.classList.add('perf-lite');}catch(e){}</script>
+<style id="ibra-perf-style">
+/* الأنيميشن المستمر ما كيرسمش من جديد كل فريم: كنستعملو غير transform/opacity (مركّب بالـGPU) */
+@keyframes fab-idle2{0%,100%{transform:translateY(0) scale(1.06)}50%{transform:translateY(-3px) scale(1.13)}}
+@keyframes fab-glow{0%,100%{opacity:.4}50%{opacity:.95}}
+.radial-main[data-idle]{animation:fab-idle2 3.4s ease-in-out infinite;will-change:transform}
+.radial-main[data-idle]::after{content:'';position:absolute;inset:-16px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgb(6 182 212 / .42) 0%,rgb(6 182 212 / .15) 46%,transparent 70%);opacity:.4;animation:fab-glow 3.4s ease-in-out infinite;will-change:opacity}
+.radial-main:hover::after,.radial-main:active::after{animation:none}
+/* حلقات النبض ديال زر المزامنة (كانت كتحرك box-shadow = إعادة رسم مستمرة) */
+.drive-sync-btn[data-sync="synced"],.kpi-sync-btn[data-sync="synced"]{animation:none!important;box-shadow:0 0 0 2px rgba(16,185,129,.14)}
+.drive-sync-btn[data-sync="failed"],.kpi-sync-btn[data-sync="failed"]{animation:none!important;box-shadow:0 0 0 2px rgba(244,63,94,.22)}
+/* النوافذ المسدودة (inert) ما خاصهاش تبقى كتحرك الأنيميشن ديالها */
+[inert] *,[inert] *::before,[inert] *::after,.tour-layer[aria-hidden="true"] *{animation-play-state:paused!important}
+/* القوائم الطويلة: العناصر لي برا الشاشة ما كيتحسبش ليها layout ولا رسم */
+.hist-item{content-visibility:auto;contain-intrinsic-size:auto 78px}
+.client-card{content-visibility:auto;contain-intrinsic-size:auto 118px}
+.note-item{content-visibility:auto;contain-intrinsic-size:auto 150px}
+.report-client-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.hist-more{display:block;width:100%;margin:10px 0 4px;padding:12px;border-radius:14px;border:1px dashed var(--line,rgba(255,255,255,.2));background:transparent;color:var(--muted,#9aa3b2);font:inherit;font-weight:700;font-size:13px;cursor:pointer;text-align:center}
+/* هواتف ضعيفة: بلا blur ثقيل */
+html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -13578,39 +13600,56 @@
     })();
     window.onAndroidBootReschedule = () => IbraAlarmEngine.rescheduleAllWorkAlarms();
 
-    let lastCoreSaveSig = '';
+    // الحفظ كيتجمّع (أول مرة بعد 60ms) وكيكتب غير إلا تبدل المحتوى فعلا — باش ما نبطّأوش الهاتف
+    const stripSyncSig = s => s.replace(/,?"syncStatus":"[a-z]*"/g, '');
+    let lastCoreSaveSig = '', corePending = false, coreTimer = 0;
     function saveCoreStores(skipAutoSync = false) {
-      // المزامنة التلقائية كتبدا غير إلا تبدلات البيانات فعلا (باش ما تدخلش فحلقة لا نهائية:
-      // مزامنة -> إعادة رسم -> حفظ -> مزامنة ...)
-      let changed = true;
+      corePending = true;
+      if (!coreTimer) coreTimer = setTimeout(flushCoreStores, 60);
+    }
+    function flushCoreStores() {
+      if (coreTimer) { clearTimeout(coreTimer); coreTimer = 0; }
+      if (!corePending) return;
+      corePending = false;
       try {
         const a = JSON.stringify(transactions), b = JSON.stringify(clientsStore), c = JSON.stringify(suppliersStore), d = JSON.stringify(notesStore);
-        safeSet('ibra-4fil-transactions', a);
-        safeSet('ibra-4fil-clients', b);
-        safeSet('ibra-4fil-suppliers', c);
-        safeSet('ibra-4fil-notes', d);
         const sig = a + '|' + b + '|' + c + '|' + d;
-        changed = sig !== lastCoreSaveSig;
-        lastCoreSaveSig = sig;
+        if (sig !== lastCoreSaveSig) {
+          safeSet('ibra-4fil-transactions', a);
+          safeSet('ibra-4fil-clients', b);
+          safeSet('ibra-4fil-suppliers', c);
+          safeSet('ibra-4fil-notes', d);
+          lastCoreSaveSig = sig;
+          if (IbraBackup) IbraBackup.noteIfChanged('core', stripSyncSig(sig));
+        }
       } catch {}
-      if (IbraBackup) IbraBackup.noteIfChanged('core', JSON.stringify([transactions, clientsStore, suppliersStore, typeof notesStore !== 'undefined' ? notesStore : []], (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
     let workshopPayments = [];
     try {
       const savedWs = readStoreSafe('ibra-4fil-workshop-payments');
       if (Array.isArray(savedWs)) workshopPayments = savedWs;
     } catch {}
-    let lastWsSaveSig = '';
+    let lastWsSaveSig = '', wsPending = false, wsTimer = 0;
     function saveWorkshopPayments(skipAutoSync = false) {
-      let changed = true;
+      wsPending = true;
+      if (!wsTimer) wsTimer = setTimeout(flushWorkshopPayments, 60);
+    }
+    function flushWorkshopPayments() {
+      if (wsTimer) { clearTimeout(wsTimer); wsTimer = 0; }
+      if (!wsPending) return;
+      wsPending = false;
       try {
         const w = JSON.stringify(workshopPayments);
-        safeSet('ibra-4fil-workshop-payments', w);
-        changed = w !== lastWsSaveSig;
-        lastWsSaveSig = w;
+        if (w !== lastWsSaveSig) {
+          safeSet('ibra-4fil-workshop-payments', w);
+          lastWsSaveSig = w;
+          if (IbraBackup) IbraBackup.noteIfChanged('ws', stripSyncSig(w));
+        }
       } catch {}
-      if (IbraBackup) IbraBackup.noteIfChanged('ws', JSON.stringify(workshopPayments, (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
+    function flushSaves() { flushCoreStores(); flushWorkshopPayments(); }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
+    window.addEventListener('pagehide', flushSaves);
     function toLocalIsoDate(d) {
       const dt = d instanceof Date ? d : new Date(d || Date.now());
       if (isNaN(dt.getTime())) return new Date().toISOString().slice(0, 10);
@@ -13787,6 +13826,8 @@
     let editingNoteId = null;
     let histSearchQuery = '';
     let histFilterType = 'all';
+    const HIST_PAGE = 30;
+    let histVisible = HIST_PAGE, histWasActive = false;
     let histSortMode = 'newest';
     let histCompactMode = false;
     const periodLabels = {
@@ -15741,6 +15782,7 @@
         if (st.settings) Object.assign(appSettings, st.settings);
         if (st.theme) { try { localStorage.setItem(THEME_KEY, st.theme); } catch {} }
         persistAppSettings(); saveCoreStores(true); saveWorkshopPayments(true); saveTrashStore(); saveWorkSchedules(true);
+        flushSaves();
       }
       function persistedCounts() {
         const n = key => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v.length : -1; } catch { return -1; } };
@@ -15870,7 +15912,7 @@
       function noteChanged(opts = {}) {
         if (opts.sensitive) S.sensitive = true;
         clearTimeout(evalTimer);
-        evalTimer = setTimeout(evaluate, opts.sensitive ? 500 : 2500);
+        evalTimer = setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(() => evaluate(), { timeout: 4000 }); else evaluate(); }, opts.sensitive ? 500 : 2500);
       }
       async function evaluate() {
         if (S.busy) { evalTimer = setTimeout(evaluate, 2000); return; }
@@ -17431,6 +17473,7 @@
     pfileBackdrop.addEventListener('click', closePartyFile);
 
     function renderTabView() {
+      if (activeTab !== 'history') histWasActive = false;
       if (activeTab === 'dashboard') {
         kpiPanel.hidden = false;
         dashScroll.hidden = false;
@@ -18651,6 +18694,48 @@
         return '#F43F5E';
       };
 
+      if (!histWasActive) histVisible = HIST_PAGE;
+      histWasActive = true;
+      if (histVisible < HIST_PAGE) histVisible = HIST_PAGE;
+      const histIdx = new Map();
+      transactions.forEach((tt, i) => histIdx.set(tt, i));
+      const histItemHtml = tx => {
+                    const acc = opAccent(tx.op);
+                    const isOut = tx.op === 'مصروف' || tx.op === 'خلاص مورد';
+                    const amt = tx.cashFlow || tx.total || 0;
+                    const rem = tx.op === 'مدخول جديد' ? Math.max(0, (tx.total || 0) - (tx.paid || 0)) : 0;
+                    const rawIdx = histIdx.get(tx);
+                    return `
+                    <div class="hist-item" style="--hist-accent:${acc}">
+                      <div class="hist-item-main">
+                        <div class="hist-item-top">
+                          <span class="hist-op-badge">${esc(tx.op === "مصروف" && !tx.expenseCat ? getExpenseDisplayLabel() : translateOp(tx.op))}</span>
+                          ${tx.party ? `<span class="hist-party-name">${esc(tx.party)}</span>` : ''}
+                          ${renderDriveSyncBadge(resolveSyncState(tx), 'tx', tx.id)}
+                        </div>
+                        ${!histCompactMode ? `
+                        <div class="hist-item-meta">
+                          <span>${formatOpDayDate(tx.date)}</span>
+                          ${rem > 0 ? `<span style="color:#F59E0B;font-weight:700">• ${t('hist_rem_credit')} ${fmtHtml(rem)}</span>` : ''}
+                        </div>` : ''}
+                      </div>
+                      <div class="hist-item-side">
+                        <span class="hist-item-val">${isOut ? '−' : '+'}${fmtHtml(amt)}</span>
+                        <div class="note-actions">
+                          <button type="button" class="note-act-btn" data-edit-tx="${rawIdx}" aria-label="تعديل">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                          </button>
+                          <button type="button" class="note-act-btn" data-copy-tx="${rawIdx}" aria-label="نسخ">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          </button>
+                          <button type="button" class="note-act-btn" data-del-tx="${rawIdx}" aria-label="حذف">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>`;
+      };
+
       tabView.innerHTML = `
         <div class="hist-studio-wrap">
           <div class="notes-hero-card">
@@ -18683,44 +18768,9 @@
               ${histFilters.map(f => `<button type="button" class="notes-tag-chip" data-hist-filter="${esc(f.id)}" data-active="${histFilterType === f.id}">${esc(f.label)}</button>`).join('')}
             </div>
 
-            <div class="notes-list-grid">
+            <div class="notes-list-grid" id="hist-list">
               ${histSorted.length
-                ? histSorted.map((tx, idx) => {
-                    const acc = opAccent(tx.op);
-                    const isOut = tx.op === 'مصروف' || tx.op === 'خلاص مورد';
-                    const amt = tx.cashFlow || tx.total || 0;
-                    const rem = tx.op === 'مدخول جديد' ? Math.max(0, (tx.total || 0) - (tx.paid || 0)) : 0;
-                    const rawIdx = transactions.indexOf(tx);
-                    return `
-                    <div class="hist-item" style="--hist-accent:${acc}">
-                      <div class="hist-item-main">
-                        <div class="hist-item-top">
-                          <span class="hist-op-badge">${esc(tx.op === "مصروف" && !tx.expenseCat ? getExpenseDisplayLabel() : translateOp(tx.op))}</span>
-                          ${tx.party ? `<span class="hist-party-name">${esc(tx.party)}</span>` : ''}
-                          ${renderDriveSyncBadge(resolveSyncState(tx), 'tx', tx.id)}
-                        </div>
-                        ${!histCompactMode ? `
-                        <div class="hist-item-meta">
-                          <span>${formatOpDayDate(tx.date)}</span>
-                          ${rem > 0 ? `<span style="color:#F59E0B;font-weight:700">• ${t('hist_rem_credit')} ${fmtHtml(rem)}</span>` : ''}
-                        </div>` : ''}
-                      </div>
-                      <div class="hist-item-side">
-                        <span class="hist-item-val">${isOut ? '−' : '+'}${fmtHtml(amt)}</span>
-                        <div class="note-actions">
-                          <button type="button" class="note-act-btn" data-edit-tx="${rawIdx}" aria-label="تعديل">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                          </button>
-                          <button type="button" class="note-act-btn" data-copy-tx="${rawIdx}" aria-label="نسخ">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                          </button>
-                          <button type="button" class="note-act-btn" data-del-tx="${rawIdx}" aria-label="حذف">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>`;
-                  }).join('')
+                ? histSorted.slice(0, histVisible).map(histItemHtml).join('') + (histSorted.length > histVisible ? `<button type="button" class="hist-more" id="hist-more">عرض المزيد (${histSorted.length - histVisible})</button>` : '')
                 : `<div class="notes-empty-cosmic">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                     <div style="font-size:13px;font-weight:800;color:var(--ink)">${t('hist_empty')}</div>
@@ -18732,6 +18782,7 @@
 
       $('#hist-sort-btn', tabView).addEventListener('click', () => {
         histSortMode = histSortMode === 'newest' ? 'amount' : 'newest';
+        histVisible = HIST_PAGE;
         renderTabView();
       });
       $('#hist-compact-btn', tabView).addEventListener('click', () => {
@@ -18740,6 +18791,7 @@
       });
       $('#hist-search-input', tabView).addEventListener('input', e => {
         histSearchQuery = e.target.value;
+        histVisible = HIST_PAGE;
         const pos = e.target.selectionStart;
         renderTabView();
         const inp = $('#hist-search-input', tabView);
@@ -18748,29 +18800,47 @@
       $$('[data-hist-filter]', tabView).forEach(btn => {
         btn.addEventListener('click', () => {
           histFilterType = btn.dataset.histFilter;
+          histVisible = HIST_PAGE;
           renderTabView();
         });
       });
-      $$('[data-edit-tx]', tabView).forEach(btn => {
-        btn.addEventListener('click', async () => {
+      const histList = $('#hist-list', tabView);
+      // تحميل الباقي بالتدريج (30 فكل مرة) بلا ما نعاودو نرسمو الصفحة كاملة
+      let histObserver = null;
+      const loadMore = () => {
+        const moreBtn = $('#hist-more', tabView);
+        if (!moreBtn) return;
+        const from = histVisible;
+        histVisible = Math.min(histSorted.length, histVisible + HIST_PAGE);
+        moreBtn.insertAdjacentHTML('beforebegin', histSorted.slice(from, histVisible).map(histItemHtml).join(''));
+        const left = histSorted.length - histVisible;
+        if (left <= 0) { if (histObserver) histObserver.disconnect(); moreBtn.remove(); }
+        else moreBtn.textContent = `عرض المزيد (${left})`;
+      };
+      const moreBtn0 = $('#hist-more', tabView);
+      if (moreBtn0) {
+        moreBtn0.addEventListener('click', loadMore);
+        if ('IntersectionObserver' in window) {
+          histObserver = new IntersectionObserver(entries => { if (entries.some(en => en.isIntersecting)) loadMore(); }, { rootMargin: '500px 0px' });
+          histObserver.observe(moreBtn0);
+        }
+      }
+      if (histList) histList.addEventListener('click', async e => {
+        const editBtn = e.target.closest('[data-edit-tx]');
+        const copyBtn = e.target.closest('[data-copy-tx]');
+        const delBtn = e.target.closest('[data-del-tx]');
+        if (editBtn) {
           if (!(await requirePin())) return;
-          const idx = Number(btn.dataset.editTx);
-          openEditTx(idx, btn);
-        });
-      });
-      $$('[data-copy-tx]', tabView).forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tx = transactions[Number(btn.dataset.copyTx)];
+          openEditTx(Number(editBtn.dataset.editTx), editBtn);
+        } else if (copyBtn) {
+          const tx = transactions[Number(copyBtn.dataset.copyTx)];
           if (!tx) return;
           const txt = `${tx.op}${tx.party ? ' — ' + tx.party : ''} | ${tx.cashFlow || tx.total || 0}`;
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
           showToast(t('hist_copied'), 'success');
-        });
-      });
-      $$('[data-del-tx]', tabView).forEach(btn => {
-        btn.addEventListener('click', async () => {
+        } else if (delBtn) {
           if (!(await requirePin())) return;
-          const idx = Number(btn.dataset.delTx);
+          const idx = Number(delBtn.dataset.delTx);
           const removed = transactions.splice(idx, 1)[0];
           if (removed) {
             applyTxToPartyStore(removed, -1);
@@ -18783,7 +18853,7 @@
             renderTabView();
             showToast(t('hist_moved_trash'), 'info');
           }
-        });
+        }
       });
     }
 
@@ -19416,6 +19486,7 @@
       return Math.max(a, b) + h * h * k * 0.25;
     }
 
+    let navGeomCache = { t: 0, w: 0, hasFabNotch: false, fabCx: 0 };
     function buildLiquidNavPath(w, h, cx, vel = 0) {
       const topY = 25;
       const speed = Math.abs(vel);
@@ -19424,14 +19495,17 @@
       const halfW = 33.5;
       const skew = Math.max(-7, Math.min(7, vel * 0.22));
       const tabCx = cx;
-      const hasFabNotch = Boolean(navCenterSlotEl && radial && !radial.hidden);
-      const navRect = bottomNav.getBoundingClientRect();
-      const fabCx = navCenterSlotEl
-        ? (navCenterSlotEl.getBoundingClientRect().left - navRect.left + navCenterSlotEl.getBoundingClientRect().width / 2)
-        : w / 2;
+      const nowT = performance.now();
+      if (!navGeomCache.t || nowT - navGeomCache.t > 200 || navGeomCache.w !== w) {
+        const navRect = bottomNav.getBoundingClientRect();
+        const slotRect = navCenterSlotEl ? navCenterSlotEl.getBoundingClientRect() : null;
+        navGeomCache = { t: nowT, w, hasFabNotch: Boolean(navCenterSlotEl && radial && !radial.hidden), fabCx: slotRect ? (slotRect.left - navRect.left + slotRect.width / 2) : w / 2 };
+      }
+      const hasFabNotch = navGeomCache.hasFabNotch;
+      const fabCx = navGeomCache.fabCx;
 
       const pts = [`M 0 ${topY}`];
-      const step = 2;
+      const step = 3;
       for (let x = 0; x <= w; x += step) {
         const dTab = notchDipAt(x, tabCx, cupR, halfW, depthScale, skew);
         const dip = hasFabNotch
@@ -19572,7 +19646,8 @@
       const ty = toRect.top + toRect.height / 2;
 
       const totalExisting = stageParticleBatches.reduce((sum, b) => sum + b.particles.length, 0);
-      const effectiveCount = totalExisting > 420 ? Math.min(count, 18) : count;
+      const lite = document.documentElement.classList.contains('perf-lite');
+      const effectiveCount = Math.min(totalExisting > 420 ? Math.min(count, 18) : count, lite ? 22 : 56);
 
       const particles = Array.from({ length: effectiveCount }, (_, i) => {
         const angle = (Math.PI * 2 * i) / effectiveCount + (Math.random() - 0.5) * 0.5;
@@ -19620,7 +19695,7 @@
 
         for (let bIdx = stageParticleBatches.length - 1; bIdx >= 0; bIdx--) {
           const b = stageParticleBatches[bIdx];
-          const elapsed = now - b.start;
+          const elapsed = Math.max(0, now - b.start);
           if (elapsed >= b.duration) {
             stageParticleBatches.splice(bIdx, 1);
             continue;
@@ -19638,8 +19713,6 @@
             stageFxCtx.fill();
           }
 
-          stageFxCtx.save();
-          stageFxCtx.shadowColor = `rgba(${b.particleRgb},0.92)`;
           for (let pIdx = 0; pIdx < b.particles.length; pIdx++) {
             const p = b.particles[pIdx];
             const lt = Math.max(0, Math.min(1, (elapsed - p.delay) / p.dur));
@@ -19650,13 +19723,16 @@
             const y = inv * inv * p.sy + 2 * inv * e * p.my + e * e * p.ey;
             const alpha = Math.sin(lt * Math.PI) * (0.68 + 0.32 * Math.sin(elapsed * 0.025 + p.twinkle));
             const rad = p.size * (0.55 + 0.65 * Math.sin(lt * Math.PI));
-            stageFxCtx.shadowBlur = 12 * alpha;
+            // توهج رخيص (بلا shadowBlur لي كيبطّأ الـcanvas بزاف فالهواتف)
+            stageFxCtx.fillStyle = `rgba(${b.particleRgb},${(alpha * 0.2).toFixed(3)})`;
+            stageFxCtx.beginPath();
+            stageFxCtx.arc(x, y, rad * 2.8, 0, Math.PI * 2);
+            stageFxCtx.fill();
             stageFxCtx.fillStyle = `rgba(${b.particleRgb},${alpha.toFixed(3)})`;
             stageFxCtx.beginPath();
             stageFxCtx.arc(x, y, rad, 0, Math.PI * 2);
             stageFxCtx.fill();
           }
-          stageFxCtx.restore();
 
           if (elapsed >= b.duration * 0.5 && elapsed <= b.duration) {
             const rt = (elapsed - b.duration * 0.5) / (b.duration * 0.5);
@@ -21173,8 +21249,15 @@
       let minDec = opts.compact ? 0 : (isRialCurrency() && isWhole ? 0 : 2);
       if (typeof opts.minDecimals === 'number') minDec = opts.minDecimals;
       const maxDec = typeof opts.maxDecimals === 'number' ? opts.maxDecimals : (opts.compact && isWhole ? 0 : 2);
-      return rounded2.toLocaleString('en-US', { minimumFractionDigits: minDec, maximumFractionDigits: maxDec });
+      const key = minDec + '_' + maxDec;
+      let nf = MONEY_NF[key];
+      if (!nf) {
+        try { nf = MONEY_NF[key] = new Intl.NumberFormat('en-US', { minimumFractionDigits: minDec, maximumFractionDigits: maxDec }); }
+        catch { return rounded2.toLocaleString('en-US', { minimumFractionDigits: minDec, maximumFractionDigits: maxDec }); }
+      }
+      return nf.format(rounded2);
     }
+    const MONEY_NF = {};
     function formatMoney(amount, opts = {}) {
       return `${formatMoneyNumber(amount, opts)} ${getCurrencyUnit()}`;
     }
@@ -23180,7 +23263,7 @@
             closeSettingSubModal();
             showToast(t('toast_lang_saved'), 'success');
             setTimeout(() => {
-              try { window.location.reload(); } catch (e) { applyLanguageAndCurrencyUI(); }
+              try { flushSaves(); window.location.reload(); } catch (e) { applyLanguageAndCurrencyUI(); }
             }, 650);
           }, 600);
         });
