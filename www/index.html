@@ -11664,6 +11664,8 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
 .cp-list{max-height:220px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card,#14171b)}.cp-list[hidden]{display:none}
 .cp-item{width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
 #sched-client-suggest{display:none!important}</style>
+<style>.km-kind{display:flex;gap:8px;margin-top:6px}.km-kind button,.km-act button{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700}.km-kind button{flex:1}.km-kind button[data-active]{border-color:#7C3AED;background:rgba(124,58,237,.18)}
+.km-box{border:1px dashed #F59E0B;border-radius:16px;padding:12px;margin-bottom:12px;color:var(--ink)}.km-item{display:flex;gap:10px;align-items:center;margin-top:10px}.km-item img{width:52px;height:52px;object-fit:cover;border-radius:10px}.km-info{flex:1;display:flex;flex-direction:column;min-width:0}.km-info small{color:var(--muted);font-size:11px}.km-act{display:flex;flex-direction:column;gap:5px}.km-act button{padding:6px 10px;font-size:12px}</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -12549,7 +12551,8 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
             </button>
           </div>
 
-          <div class="form-card">
+          <div class="form-card" id="kmond-row"><span class="field-label">نوع العمل</span><div class="km-kind"><button type="button" data-kind="0" data-active>عادي</button><button type="button" data-kind="1">كموند</button></div></div>
+            <div class="form-card">
             <label class="field-label" for="entry-note">ملاحظة (اختياري)</label>
             <textarea class="input-box" id="entry-note" name="note" placeholder="كتب أي تفاصيل ولا ملاحظة..." style="margin-bottom:10px"></textarea>
 
@@ -12565,7 +12568,9 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
                   <svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
                 </button>
               </div>
-              <input id="entry-photo" type="file" accept="image/*" hidden>
+              <button type="button" class="file-btn" id="file-camera">الكاميرا</button>
+                <input id="entry-camera" type="file" accept="image/*" capture="environment" hidden>
+                <input id="entry-photo" type="file" accept="image/*" hidden>
             </div>
           </div>
 
@@ -13123,7 +13128,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       if (Array.isArray(savedScheds)) workSchedules = savedScheds;
     } catch {}
     function saveWorkSchedules(skipAutoSync = false) {
-      try { safeSet(WORK_SCHEDULES_KEY, JSON.stringify(workSchedules)); } catch {}
+      try { safeSet(WORK_SCHEDULES_KEY, JSON.stringify(workSchedules, photoPack)); } catch {}
       if (IbraBackup) IbraBackup.noteIfChanged('sched', JSON.stringify(workSchedules, (k, v) => (k === 'syncStatus' ? undefined : v)));
     }
 
@@ -13619,7 +13624,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       if (!corePending) return;
       corePending = false;
       try {
-        const a = JSON.stringify(transactions), b = JSON.stringify(clientsStore), c = JSON.stringify(suppliersStore), d = JSON.stringify(notesStore);
+        const a = JSON.stringify(transactions, photoPack), b = JSON.stringify(clientsStore), c = JSON.stringify(suppliersStore), d = JSON.stringify(notesStore);
         const sig = a + '|' + b + '|' + c + '|' + d;
         if (sig !== lastCoreSaveSig) {
           safeSet('ibra-4fil-transactions', a);
@@ -13632,6 +13637,111 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       } catch {}
     }
     let workshopPayments = [];
+    // ===== الصور فـ IndexedDB (localStorage كيحتافظ غير بمرجع idb:...) =====
+    var photoDb = null, photoData = new Map(), photoIds = new Map(), photoSaved = new Set(), photoQueue = new Map(), photosReady;
+    function photoId(d) {
+      let id = photoIds && photoIds.get(d);
+      if (!id) { let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d.charCodeAt(i), 16777619); id = d.length.toString(36) + '_' + (h >>> 0).toString(36); photoIds.set(d, id); }
+      return id;
+    }
+    // المرجع كيتكتب غير بعد ما تتأكد الصورة فـ IndexedDB، باش ما تضيع حتى صورة
+    function photoPack(k, v) {
+      if (k !== 'photo' || !photoDb || typeof v !== 'string' || !v.startsWith('data:')) return v;
+      const id = photoId(v);
+      if (photoSaved.has(id)) return 'idb:' + id;
+      if (!photoQueue.has(id)) photoPut(id, v).then(ok => { if (ok) resaveAfterPhotos(); });
+      return v;
+    }
+    function photoPut(id, data) {
+      if (photoSaved.has(id)) return Promise.resolve(true);
+      if (photoQueue.has(id)) return photoQueue.get(id);
+      const p = new Promise(res => {
+        try {
+          const tx = photoDb.transaction('photos', 'readwrite');
+          tx.objectStore('photos').put(data, id);
+          tx.oncomplete = () => { photoSaved.add(id); photoData.set(id, data); res(true); };
+          tx.onerror = tx.onabort = () => res(false);
+        } catch { res(false); }
+      }).finally(() => photoQueue.delete(id));
+      photoQueue.set(id, p);
+      return p;
+    }
+    var photoResaveTimer = 0;
+    function resaveAfterPhotos() {
+      clearTimeout(photoResaveTimer);
+      photoResaveTimer = setTimeout(() => { saveWorkSchedules(true); saveKmond(); saveTrashStore(); saveCoreStores(true); }, 150);
+    }
+    function photoLists() { return [transactions, kmondStore, workSchedules, trashStore.map(x => x && x.payload)]; }
+    function photoHydrate() {
+      photoLists().forEach(l => l.forEach(o => {
+        if (o && typeof o.photo === 'string' && o.photo.startsWith('idb:')) { const d = photoData.get(o.photo.slice(4)); if (d) o.photo = d; }
+      }));
+    }
+    async function photoInit() {
+      try {
+        photoDb = await new Promise((res, rej) => {
+          const r = indexedDB.open('ibra-4fil-media', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('photos');
+          r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+        });
+        await new Promise((res, rej) => {
+          const c = photoDb.transaction('photos').objectStore('photos').openCursor();
+          c.onsuccess = () => { const x = c.result; if (!x) return res(); photoData.set(x.key, x.value); photoSaved.add(x.key); photoIds.set(x.value, x.key); x.continue(); };
+          c.onerror = () => rej(c.error);
+        });
+        try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+        photoHydrate();
+        renderRecentOps(); if (activeTab !== 'dashboard') renderTabView();
+        resaveAfterPhotos(); // ترحيل الصور القديمة
+      } catch (e) { console.warn('photo db unavailable', e); }
+    }
+    // قبل الاسترداد: نحطو صور النسخة فـ IndexedDB باش ما يعمرش localStorage
+    async function photoPrime(p) {
+      await photosReady;
+      if (!photoDb) return;
+      const lists = [p.transactions, p.kmondStore, p.workSchedules, (p.trashStore || []).map(x => x && x.payload), ...photoLists()];
+      for (const l of lists) for (const o of l || []) if (o && typeof o.photo === 'string' && o.photo.startsWith('data:')) await photoPut(photoId(o.photo), o.photo);
+    }
+    // أعمال «كموند»: مخزن مستقل، لا يدخل أي حساب قبل الإكمال
+    let kmondStore = [];
+    try { const k = JSON.parse(localStorage.getItem('ibra-4fil-kmond') || '[]'); if (Array.isArray(k)) kmondStore = k; } catch {}
+    let kmondKind = false;
+    function saveKmond() {
+      const j = JSON.stringify(kmondStore, photoPack);
+      safeSet('ibra-4fil-kmond', j);
+      if (IbraBackup) IbraBackup.noteIfChanged('kmond', j);
+    }
+    function kmondSectionHtml() {
+      const list = kmondStore.filter(k => k.status !== 'done');
+      if (!list.length) return '';
+      return `<div class="km-box"><b>أعمال كموند غير مكتملة (${list.length})</b>${list.map(k => `<div class="km-item">
+        ${k.photo ? `<img src="${cpEsc(k.photo)}" alt="صورة الموديل">` : ''}
+        <div class="km-info"><b>${cpEsc(k.party)}</b><small>${formatMoney(k.total)} · البياسات ${Number(k.pieces) || 0} · المدفوع ${formatMoney(k.paid)}</small><small>${cpEsc(k.note || '')}</small></div>
+        <div class="km-act"><button type="button" data-kdone="${k.id}">تحديد كمكتمل</button><button type="button" data-kdel="${k.id}">حذف</button></div></div>`).join('')}</div>`;
+    }
+    function completeKmond(id) {
+      const k = kmondStore.find(x => x.id === id);
+      if (!k || k.status === 'done') return;
+      const exists = transactions.some(t => t.id === k.id) || trashStore.some(x => x && x.payload && x.payload.id === k.id);
+      if (!exists) {
+        const { status, createdAt, ...base } = k;
+        const tx = { ...base, date: new Date(), kmondId: k.id };
+        transactions.unshift(tx);
+        applyTxToPartyStore(tx, 1);
+      }
+      k.status = 'done'; k.completedAt = new Date().toISOString(); k.photo = '';
+      saveCoreStores(); flushSaves(); saveKmond();
+      renderKpis(); renderRecentOps();
+      if (activeTab !== 'dashboard') renderTabView();
+      showToast('اكتمل العمل ودخل الحسابات ✓', 'success');
+    }
+    document.addEventListener('click', async e => {
+      const d = e.target.closest('[data-kdone]'), x = e.target.closest('[data-kdel]');
+      if (d) completeKmond(Number(d.dataset.kdone));
+      else if (x && await askConfirm('حذف عمل الكموند غير المكتمل؟')) {
+        kmondStore = kmondStore.filter(k => k.id !== Number(x.dataset.kdel)); saveKmond(); renderTabView();
+      }
+    });
     try {
       const savedWs = readStoreSafe('ibra-4fil-workshop-payments');
       if (Array.isArray(savedWs)) workshopPayments = savedWs;
@@ -14218,7 +14328,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
     function nextGenericClientName() {
       let max = Math.max(Number(appSettings.genericClientSeq) || 0, Number(localStorage.getItem('ibra-4fil-generic-seq')) || 0);
       const scan = n => { const m = /^كليان عام (\d+)$/.exec(String(n || '').trim()); if (m) max = Math.max(max, Number(m[1])); };
-      clientsStore.forEach(c => scan(c.name)); transactions.forEach(t => scan(t.party)); trashStore.forEach(x => scan(x && x.payload && (x.payload.party || x.payload.name)));
+      clientsStore.forEach(c => scan(c.name)); transactions.forEach(t => scan(t.party)); kmondStore.forEach(k => scan(k.party)); trashStore.forEach(x => scan(x && x.payload && (x.payload.party || x.payload.name)));
       const next = max + 1;
       appSettings.genericClientSeq = next;
       safeSet('ibra-4fil-generic-seq', String(next));
@@ -15580,7 +15690,8 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       const coreOf = p => ({
         appSettings: p.appSettings || {}, transactions: p.transactions || [], clientsStore: p.clientsStore || [],
         suppliersStore: p.suppliersStore || [], notesStore: p.notesStore || [], workshopPayments: p.workshopPayments || [],
-        workSchedules: p.workSchedules || [], trashStore: p.trashStore || [], extraLocal: p.extraLocal || {}
+        workSchedules: p.workSchedules || [], trashStore: p.trashStore || [], extraLocal: p.extraLocal || {},
+        ...(p.kmondStore ? { kmondStore: p.kmondStore } : {})
       });
       const checksumOf = p => sha256Text(JSON.stringify(coreOf(p)));
 
@@ -15599,12 +15710,13 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           trash: a('trashStore').length
         };
         c.others = c.notes + c.workshop + c.schedules;
-        c.records = c.operations + c.clients + c.suppliers + c.notes + c.workshop + c.schedules;
+        c.records = a('kmondStore').length + c.operations + c.clients + c.suppliers + c.notes + c.workshop + c.schedules;
         return c;
       }
 
       // ---------- بناء نسخة متسقة من الحالة الحالية ----------
       async function buildSnapshot() {
+        await photosReady;
         const base = buildDriveSyncPayload(new Date());
         const settings = { ...base.appSettings };
         DEVICE_ONLY.forEach(k => { delete settings[k]; });
@@ -15612,7 +15724,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         try { const th = localStorage.getItem(THEME_KEY); if (th) extraLocal[THEME_KEY] = th; } catch {}
         const raw = {
           appSettings: settings, transactions: base.transactions, clientsStore: base.clientsStore, suppliersStore: base.suppliersStore,
-          notesStore: base.notesStore, workshopPayments: base.workshopPayments, workSchedules: base.workSchedules, trashStore: base.trashStore, extraLocal
+          notesStore: base.notesStore, workshopPayments: base.workshopPayments, workSchedules: base.workSchedules, trashStore: base.trashStore, kmondStore: base.kmondStore, extraLocal
         };
         const core = JSON.parse(JSON.stringify(raw, stripSync));
         const counts = dataCounts(core);
@@ -15628,7 +15740,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         res.appVersion = String(p.version || '');
         const ARR = ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments'];
         if (!ARR.some(k => Array.isArray(p[k]))) { res.reasons.push('no_arrays'); return res; }
-        for (const k of [...ARR, 'workSchedules', 'trashStore']) {
+        for (const k of [...ARR, 'workSchedules', 'trashStore', 'kmondStore']) {
           if (p[k] == null) continue;
           if (!Array.isArray(p[k])) { res.reasons.push('bad_' + k); continue; }
           if (p[k].some(x => !isObj(x))) res.reasons.push('bad_items_' + k);
@@ -15836,7 +15948,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         return {
           ts: new Date().toISOString(), appSettings: { ...appSettings },
           transactions, clientsStore, suppliersStore, notesStore: typeof notesStore !== 'undefined' ? notesStore : [],
-          workshopPayments, trashStore, workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [],
+          workshopPayments, kmondStore, trashStore, workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [],
           theme: (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })()
         };
       }
@@ -15862,6 +15974,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         const wp = list('workshopPayments');
         if (wp) out.workshopPayments = wp.map(p => ({ ...p, syncStatus: 'synced' }));
         const tr = list('trashStore'); if (tr) out.trashStore = tr.map(x => ({ ...x }));
+        const km = list('kmondStore'); if (km) out.kmondStore = km.map(x => ({ ...x }));
         const ws = list('workSchedules'); if (ws) out.workSchedules = ws.map(x => ({ ...x }));
         if (isObj(parsed.appSettings)) {
           const s = { ...parsed.appSettings };
@@ -15876,7 +15989,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         const rep = (arr, nv) => { if (nv && arr) { arr.length = 0; nv.forEach(x => arr.push(x)); } };
         rep(transactions, st.transactions); rep(clientsStore, st.clientsStore); rep(suppliersStore, st.suppliersStore);
         if (typeof notesStore !== 'undefined') rep(notesStore, st.notesStore);
-        rep(workshopPayments, st.workshopPayments); rep(trashStore, st.trashStore);
+        rep(workshopPayments, st.workshopPayments); rep(kmondStore, st.kmondStore); saveKmond(); rep(trashStore, st.trashStore);
         if (typeof workSchedules !== 'undefined') rep(workSchedules, st.workSchedules);
         if (st.settings) Object.assign(appSettings, st.settings);
         if (st.theme) { try { localStorage.setItem(THEME_KEY, st.theme); } catch {} }
@@ -15888,7 +16001,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         return { transactions: n('ibra-4fil-transactions'), clientsStore: n('ibra-4fil-clients'), suppliersStore: n('ibra-4fil-suppliers'), notesStore: n('ibra-4fil-notes'), workshopPayments: n('ibra-4fil-workshop-payments'), trashStore: n('ibra-4fil-trash'), workSchedules: n(WORK_SCHEDULES_KEY) };
       }
       function persistedMatches(st) {
-        const same = (key, arr) => { try { return localStorage.getItem(key) === JSON.stringify(arr); } catch { return false; } };
+        const same = (key, arr) => { try { return localStorage.getItem(key) === JSON.stringify(arr, photoPack); } catch { return false; } };
         if (st.transactions && !same('ibra-4fil-transactions', transactions)) return false;
         if (st.clientsStore && !same('ibra-4fil-clients', clientsStore)) return false;
         if (st.suppliersStore && !same('ibra-4fil-suppliers', suppliersStore)) return false;
@@ -15900,6 +16013,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         return true;
       }
       function refreshAfterRestore() {
+        photoHydrate();
         try { applyVisualEffects(); } catch {}
         try { if (typeof syncAccountShareModeUI === 'function') syncAccountShareModeUI(); } catch {}
         try { syncSettingsSubtexts(); } catch {}
@@ -15912,7 +16026,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       // الاستبدال النهائي: نسخة حماية ← تجهيز ← تطبيق ← فحص ← (تراجع تلقائي إلا فشل شي حاجة)
       function applyRestore(parsed) {
         const staged = stage(parsed, false);
-        const before = JSON.stringify(liveFull());
+        const before = JSON.stringify(liveFull(), photoPack);
         try { localStorage.setItem(PRE_KEY, before); } catch { /* غير فالذاكرة */ }
         S.preJson = before;
         try { localStorage.setItem(JOURNAL_KEY, JSON.stringify({ state: 'applying', ts: Date.now() })); } catch {}
@@ -15933,7 +16047,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         try {
           const st = stage(JSON.parse(json), true);
           // البيانات الفارغة فالنسخة كتبقى كتعوض (الحالة الأصلية كانت فارغة ممكن)
-          ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments', 'trashStore', 'workSchedules'].forEach(k => { if (!st[k]) st[k] = []; });
+          ['transactions', 'clientsStore', 'suppliersStore', 'notesStore', 'workshopPayments', 'trashStore', 'workSchedules', 'kmondStore'].forEach(k => { if (!st[k]) st[k] = []; });
           applyStaged(st);
           refreshAfterRestore();
           return true;
@@ -16316,6 +16430,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         setBusy('restoring');
         await new Promise(r => setTimeout(r, 30));
         try {
+          await photoPrime(parsed);
           const res = applyRestore(parsed);
           meta.hadData = true; meta.issue = ''; meta.needsRestore = false; meta.errDetail = ''; meta.userChoseFresh = false;
           meta.lastOp = { type: 'restore', ok: true, at: new Date().toISOString(), counts: res.counts };
@@ -16484,6 +16599,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         appSettings: settingsCopy,
         transactions, clientsStore, suppliersStore, notesStore, workshopPayments,
         workSchedules: typeof workSchedules !== 'undefined' ? workSchedules : [],
+        kmondStore,
         trashStore
       };
     }
@@ -18837,6 +18953,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
 
       tabView.innerHTML = `
         <div class="hist-studio-wrap">
+          ${kmondSectionHtml()}
           <div class="notes-hero-card">
             <div class="notes-head-row" style="margin-bottom:0">
               <div class="notes-title-group">
@@ -20998,8 +21115,11 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
     }
 
     fileTrigger.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', () => {
-      const file = fileInput.files?.[0];
+    document.querySelector('#file-camera').addEventListener('click', () => document.querySelector('#entry-camera').click());
+    document.querySelector('#entry-camera').addEventListener('change', onEntryPhoto);
+    fileInput.addEventListener('change', onEntryPhoto);
+    function onEntryPhoto(ev) {
+      const file = ev.target.files?.[0];
       photoDataUrl = '';
       if (file) {
         fileLabel.textContent = file.name;
@@ -21007,7 +21127,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         const reader = new FileReader();
         reader.onload = () => {
           const rawUrl = typeof reader.result === 'string' ? reader.result : '';
-          compressImageDataUrl(rawUrl, 1280, 0.72).then(url => {
+          compressImageDataUrl(rawUrl, 960, 0.65).then(url => {
             photoDataUrl = url;
             if (photoDialog.hasAttribute('data-open') && photoDataUrl) {
               photoPreviewImg.src = photoDataUrl;
@@ -21018,7 +21138,8 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       } else {
         clearPhoto();
       }
-    });
+      ev.target.value = '';
+    }
     filePreviewBtn.addEventListener('click', openPhotoPreview);
     fileClearBtn.addEventListener('click', clearPhoto);
     photoBackdrop.addEventListener('click', () => {
@@ -21161,6 +21282,15 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         expenseSub: isExp100Submit && selectedExpenseCat === 'دفع فواتير المحل' ? selectedExpenseSub : '',
         unitAmount, pieces, cashFlow, total, paid, date: txDate, note: noteText, photo: photoDataUrl || ''
       };
+
+      if (!wasEditing && savedOp === 'مدخول جديد' && kmondKind) {
+            kmondStore.unshift({ ...newTx, date: txDate.toISOString(), status: 'pending', createdAt: new Date().toISOString() });
+            saveKmond();
+            closeSheet({ saved: true }); form.reset(); piecesInput.value = '01'; clearPhoto(); updateSummary();
+            showToast('تحفظ كموند فـ «السجل» — ما دخلش الحسابات', 'success');
+            if (activeTab !== 'dashboard') renderTabView();
+            return;
+          }
 
       if (wasEditing) {
         const oldTx = transactions[editingTxIndex];
@@ -23164,7 +23294,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
     } catch {}
     function saveTrashStore() {
       saveCoreStores();
-      try { safeSet('ibra-4fil-trash', JSON.stringify(trashStore)); } catch {}
+      try { safeSet('ibra-4fil-trash', JSON.stringify(trashStore, photoPack)); } catch {}
       if (IbraBackup) IbraBackup.noteChanged({ sensitive: true });
     }
     function purgeExpiredTrash() {
@@ -25898,6 +26028,17 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       const fb = document.querySelector('#kpi-filter-btn'); if (fb) fb.addEventListener('click', openKpiFilter);
       ensureClientIds(); renderKpis();
     })();
+
+    (() => {
+      const row = document.querySelector('#kmond-row'), sh = document.querySelector('.entry-sheet');
+      const set = v => { kmondKind = v; row.querySelectorAll('[data-kind]').forEach(b => b.toggleAttribute('data-active', (b.dataset.kind === '1') === v)); };
+      const upd = () => { row.hidden = currentOp !== 'مدخول جديد' || editingTxIndex !== null; if (row.hidden || !sh.hasAttribute('data-open')) set(false); };
+      row.addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) set(b.dataset.kind === '1'); });
+      new MutationObserver(upd).observe(sh, { attributes: true });
+      sh.addEventListener('click', () => setTimeout(upd));
+    })();
+
+    photosReady = photoInit();
 </script>
 </body>
 </html>
