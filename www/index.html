@@ -11658,6 +11658,12 @@
 /* هواتف ضعيفة: بلا blur ثقيل */
 html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
+<style>#kpi-filter-btn[data-active]{border-color:#0EA5E9;color:#0EA5E9;box-shadow:0 0 0 2px rgba(14,165,233,.3)}
+.cp-row{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.cp-row[hidden]{display:none}.cp-row input{width:20px;height:20px;flex:none}
+.cp-row span,.cp-item{display:flex;flex-direction:column;gap:2px}.cp-row small,.cp-item small{font-size:11px;color:var(--muted)}
+.cp-list{max-height:220px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card,#14171b)}.cp-list[hidden]{display:none}
+.cp-item{width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+#sched-client-suggest{display:none!important}</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -11899,7 +11905,8 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           <span class="kpi-share-badge" id="kpi-share-badge" hidden>نظام الشراكة 50%</span>
         </div>
         <div class="kpi-title-controls">
-          <button type="button" class="kpi-eye-btn" id="kpi-privacy-btn" aria-label="إظهار أو إخفاء المبالغ" aria-pressed="true">
+          <button type="button" class="kpi-eye-btn" id="kpi-filter-btn" aria-label="فلترة العملاء"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button>
+        <button type="button" class="kpi-eye-btn" id="kpi-privacy-btn" aria-label="إظهار أو إخفاء المبالغ" aria-pressed="true">
             <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10c2.2 3.2 5 4.8 8 4.8s5.8-1.6 8-4.8"/><path d="M6.5 13l-1.5 2.4M12 14.8v2.7M17.5 13l1.5 2.4"/></svg>
             <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -14179,6 +14186,97 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       return true;
     }
 
+    // ===== العملاء: معرّف ثابت، إحصاءات، قائمة بحث ذكية، وفلتر اللوحة =====
+    function cpEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function cpNorm(v) { return String(v || '').trim().toLowerCase(); }
+    function cpIsClientOp(op) { return op === 'مدخول جديد' || op === 'خلاص كريدي قديم'; }
+    function ensureClientIds() {
+      let added = false;
+      clientsStore.forEach(c => { if (!c.id) { c.id = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); added = true; } });
+      if (added) saveCoreStores();
+    }
+    // السجلات القديمة بلا partyId كتتربط بالاسم (بلا ما نبدلوها)
+    function clientResolver() {
+      ensureClientIds();
+      const ids = new Map(), names = new Map();
+      clientsStore.forEach(c => { ids.set(c.id, c); if (!names.has(cpNorm(c.name))) names.set(cpNorm(c.name), c); });
+      return tx => (tx.partyId && ids.get(tx.partyId)) || names.get(cpNorm(tx.party)) || null;
+    }
+    function clientStats() {
+      const find = clientResolver();
+      const m = new Map(clientsStore.map(c => [c.id, { c, services: 0, paid: 0, rem: Number(c.credit) || 0 }]));
+      transactions.forEach(tx => {
+        if (!cpIsClientOp(tx.op)) return;
+        const c = find(tx); if (!c) return;
+        const r = m.get(c.id);
+        if (tx.op === 'مدخول جديد') r.services += Number(tx.total) || 0;
+        r.paid += Number(tx.cashFlow) || 0;
+      });
+      return [...m.values()];
+    }
+    function cpStatsLine(r) { return `الخدمات ${formatMoney(r.services)} · المدفوع ${formatMoney(r.paid)} · الباقي ${formatMoney(r.rem)}`; }
+    function nextGenericClientName() {
+      let max = Math.max(Number(appSettings.genericClientSeq) || 0, Number(localStorage.getItem('ibra-4fil-generic-seq')) || 0);
+      const scan = n => { const m = /^كليان عام (\d+)$/.exec(String(n || '').trim()); if (m) max = Math.max(max, Number(m[1])); };
+      clientsStore.forEach(c => scan(c.name)); transactions.forEach(t => scan(t.party)); trashStore.forEach(x => scan(x && x.payload && (x.payload.party || x.payload.name)));
+      const next = max + 1;
+      appSettings.genericClientSeq = next;
+      safeSet('ibra-4fil-generic-seq', String(next));
+      persistAppSettings();
+      return 'كليان عام ' + String(next).padStart(2, '0');
+    }
+    function kpiExcluded() { try { return new Set(JSON.parse(localStorage.getItem('ibra-4fil-kpi-filter-v1') || '[]')); } catch { return new Set(); } }
+    function kpiView() {
+      const ex = kpiExcluded(), btn = document.querySelector('#kpi-filter-btn');
+      if (btn) btn.toggleAttribute('data-active', ex.size > 0);
+      if (!ex.size) return { tx: transactions, clients: clientsStore };
+      const find = clientResolver();
+      return {
+        tx: transactions.filter(t => { if (!cpIsClientOp(t.op)) return true; const c = find(t); return !(c && ex.has(c.id)); }),
+        clients: clientsStore.filter(c => !ex.has(c.id))
+      };
+    }
+    function openKpiFilter() {
+      const rows = clientStats(), ex = kpiExcluded();
+      const ov = document.createElement('div'); ov.className = 'bk-ov'; ov.dir = 'rtl';
+      ov.innerHTML = `<div class="bk-card" role="dialog" aria-modal="true" aria-label="فلترة العملاء"><div class="bk-head"><b class="bk-title">فلترة العملاء في المؤشرات</b><button type="button" class="bk-x" aria-label="إغلاق">✕</button></div>
+        <input type="search" class="input-box" placeholder="ابحث عن عميل..." data-q>
+        <div class="bk-actions sm"><button type="button" class="bk-btn ghost sm" data-all>تحديد الكل</button><button type="button" class="bk-btn ghost sm" data-none>إلغاء التحديد</button></div>
+        <div style="max-height:46vh;overflow:auto;margin-top:8px">${rows.map(r => `<label class="cp-row" data-name="${cpEsc(cpNorm(r.c.name))}"><input type="checkbox" value="${cpEsc(r.c.id)}"${ex.has(r.c.id) ? '' : ' checked'}><span><b>${cpEsc(r.c.name)}</b><small>${cpStatsLine(r)}</small></span></label>`).join('') || '<div class="bk-empty">لا يوجد عملاء بعد</div>'}</div>
+        <div class="bk-actions"><button type="button" class="bk-btn" data-ok>تطبيق</button></div></div>`;
+      document.body.appendChild(ov);
+      const boxes = [...ov.querySelectorAll('input[type=checkbox]')];
+      ov.querySelector('[data-q]').addEventListener('input', e => ov.querySelectorAll('.cp-row').forEach(l => { l.hidden = !l.dataset.name.includes(cpNorm(e.target.value)); }));
+      ov.querySelector('[data-all]').onclick = () => boxes.forEach(b => { b.checked = true; });
+      ov.querySelector('[data-none]').onclick = () => boxes.forEach(b => { b.checked = false; });
+      ov.querySelector('.bk-x').onclick = () => ov.remove();
+      ov.querySelector('[data-ok]').onclick = () => { safeSet('ibra-4fil-kpi-filter-v1', JSON.stringify(boxes.filter(b => !b.checked).map(b => b.value))); ov.remove(); renderKpis(); };
+    }
+    function attachClientPicker(input, opts) {
+      if (!input) return;
+      const box = document.createElement('div'); box.className = 'cp-list'; box.hidden = true;
+      (input.closest('.party-input-wrap') || input).insertAdjacentElement('afterend', box);
+      const show = all => {
+        if (!opts.active()) { box.hidden = true; return; }
+        const q = all ? '' : cpNorm(input.value);
+        const list = clientStats().filter(r => cpNorm(r.c.name).includes(q)).sort((a, b) => (opts.debtFirst() ? b.rem - a.rem : 0)).slice(0, 50);
+        box.innerHTML = list.map(r => `<button type="button" class="cp-item" data-id="${cpEsc(r.c.id)}"><b>${cpEsc(r.c.name)}</b><small>${cpStatsLine(r)}</small></button>`).join('');
+        box.hidden = !list.length;
+      };
+      input.addEventListener('focus', () => show(false));
+      input.addEventListener('input', e => { if (e.isTrusted) delete input.dataset.clientId; show(false); });
+      input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 200));
+      box.addEventListener('pointerdown', e => e.preventDefault());
+      box.addEventListener('click', e => {
+        const b = e.target.closest('[data-id]'); if (!b) return;
+        const c = clientsStore.find(x => x.id === b.dataset.id); if (!c) return;
+        input.value = c.name; input.dataset.clientId = c.id;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        box.hidden = true; if (opts.picked) opts.picked(c);
+      });
+      return { toggle: () => { if (box.hidden) show(true); else box.hidden = true; } };
+    }
+
     function fitOneLine(el, minPx = 8) {
       if (!el) return;
       el.style.fontSize = '';
@@ -14225,6 +14323,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
 
     function renderKpis() {
       saveCoreStores();
+      const kv = kpiView();
       // اسم الفترة المختارة بين قوسين فعناوين البطاقات المتغيرة حسب الفترة
       ['#kpi-income-card .kpi-card-label', '#kpi-services-card .kpi-card-label', '#kpi-share-card .kpi-card-label', '#kpi-collected-card .kpi-card-label', '#kpi-expense-label'].forEach(sel => {
         const el = $(sel);
@@ -14257,7 +14356,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       let personalWithdrawal = 0;
       let operationalExpense = 0;
       let supplierExpense = 0;
-      transactions.forEach(tx => {
+      kv.tx.forEach(tx => {
         if (!matchesPeriod(tx.date)) return;
         if (tx.op === 'مدخول جديد') {
           totalServices += (tx.total || 0);
@@ -14277,10 +14376,10 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       const fmtNum = n => formatMoneyNumber(n);
       // تراكمي ثابت: كل العمليات منذ البداية (ما كيتأثرش بالفترة المختارة)
       let cumCollected = 0;
-      transactions.forEach(tx => {
+      kv.tx.forEach(tx => {
         if (tx && (tx.op === 'مدخول جديد' || tx.op === 'خلاص كريدي قديم')) cumCollected += (tx.cashFlow || 0);
       });
-      const clientsRem = (typeof clientsStore !== 'undefined' ? clientsStore : []).reduce((s, c) => s + (Number(c && c.credit) || 0), 0);
+      const clientsRem = (kv.clients).reduce((s, c) => s + (Number(c && c.credit) || 0), 0);
       const netDetailEl = $('#kpi-net-detail');
       if (is50) {
         const allPersonal50 = personalWithdrawal + operationalExpense;
@@ -14314,7 +14413,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         const wsAll = typeof workshopPayments !== 'undefined' ? workshopPayments : [];
         const oldNet = pStart ? (() => {
           let svc = 0, spent = 0, wsPaid = 0;
-          transactions.forEach(tx => {
+          kv.tx.forEach(tx => {
             if (!tx || startOfDay(tx.date) >= pStart) return;
             if (tx.op === 'مدخول جديد') svc += (tx.total || 0);
             else if (tx.op === 'مصروف') spent += (tx.cashFlow || 0);
@@ -20963,10 +21062,10 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       const paid = tx.paid || 0;
       const cashFlow = tx.cashFlow || 0;
       if (op === 'مدخول جديد' || op === 'خلاص كريدي قديم') {
-        let client = clientsStore.find(c => c.name.toLowerCase() === partyName.toLowerCase());
+        let client = (tx.partyId && clientsStore.find(c => c.id === tx.partyId)) || clientsStore.find(c => c.name.toLowerCase() === partyName.toLowerCase());
         if (!client) {
           if (dir < 0) return;
-          client = { name: partyName, phone: '', totalTx: 0, credit: 0, lastOp: null };
+          client = { id: tx.partyId || undefined, name: partyName, phone: '', totalTx: 0, credit: 0, lastOp: null };
           clientsStore.unshift(client);
         } else if (dir > 0) {
           clientsStore.splice(clientsStore.indexOf(client), 1);
@@ -21024,7 +21123,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       const fmtTotal = formatMoney(total);
       const savedOp = currentOp;
       const isExp100Submit = savedOp === 'مصروف' && typeof appSettings !== 'undefined' && appSettings.accountShare === 100;
-      const partyName = isExp100Submit ? getExpenseCategoryLabel() : partyInput.value.trim();
+      let partyName = isExp100Submit ? getExpenseCategoryLabel() : partyInput.value.trim();
       const txDate = new Date(selectedDate);
       const noteText = ($('#entry-note') ? $('#entry-note').value : '').trim();
       const wasEditing = editingTxIndex !== null && transactions[editingTxIndex];
@@ -21043,10 +21142,21 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           return;
         }
       }
-      const newTx = {
+      if (!partyName && !wasEditing && cpIsClientOp(savedOp)) partyName = nextGenericClientName();
+          let partyId = '';
+          if (partyName && cpIsClientOp(savedOp)) {
+            ensureClientIds();
+            const picked = clientsStore.find(c => c.id === partyInput.dataset.clientId && cpNorm(c.name) === cpNorm(partyName))
+              || (wasEditing && clientsStore.find(c => c.id === transactions[editingTxIndex].partyId && cpNorm(c.name) === cpNorm(partyName)))
+              || clientsStore.find(c => cpNorm(c.name) === cpNorm(partyName));
+            partyId = picked ? picked.id : 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          }
+          delete partyInput.dataset.clientId;
+          const newTx = {
         id: wasEditing ? (transactions[editingTxIndex].id || Date.now()) : Date.now(),
         op: savedOp,
         party: partyName,
+            ...(partyId ? { partyId } : {}),
         expenseCat: isExp100Submit ? selectedExpenseCat : '',
         expenseSub: isExp100Submit && selectedExpenseCat === 'دفع فواتير المحل' ? selectedExpenseSub : '',
         unitAmount, pieces, cashFlow, total, paid, date: txDate, note: noteText, photo: photoDataUrl || ''
@@ -25776,6 +25886,18 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       }
     } catch {}
 
-  </script>
+  
+    // ربط قائمة العملاء الذكية وزر الفلترة
+    (() => {
+      const isClientMode = () => cpIsClientOp(currentOp);
+      const p = attachClientPicker(partyInput, { active: isClientMode, debtFirst: () => currentOp === 'خلاص كريدي قديم' });
+      const tg = document.querySelector('#party-dd-toggle');
+      if (tg && p) tg.addEventListener('click', e => { if (!isClientMode()) return; e.preventDefault(); e.stopImmediatePropagation(); p.toggle(); }, true);
+      const sc = document.querySelector('#sched-client-name');
+      attachClientPicker(sc, { active: () => true, debtFirst: () => false, picked: c => { const ph = document.querySelector('#sched-client-phone'); if (ph && !ph.value) ph.value = c.phone || ''; } });
+      const fb = document.querySelector('#kpi-filter-btn'); if (fb) fb.addEventListener('click', openKpiFilter);
+      ensureClientIds(); renderKpis();
+    })();
+</script>
 </body>
 </html>
