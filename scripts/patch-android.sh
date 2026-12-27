@@ -60,4 +60,7 @@ fi
 if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
   sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application#' "$MANIFEST"
 fi
+if ! grep -q "TTS_SERVICE" "$MANIFEST"; then
+  sed -i 's#<application#<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' "$MANIFEST"
+fi
 echo "patched ok"
