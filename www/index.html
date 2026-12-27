@@ -11677,6 +11677,13 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
 .bm-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}.bm-chips button{border:1px solid #fb923c66;background:#f9731619;color:#fdba74;border-radius:99px;padding:5px 10px;font:600 11px inherit}
 #bm-chat input,#bm-chat select,#bm-chat form button,.bm-m button{font:inherit;background:#0f172a;color:#fff;border:1px solid #fff3;border-radius:10px;padding:7px 9px;margin-top:4px}.bm-m input,.bm-m select{width:100%}#bm-chat form{display:flex;gap:6px;padding:10px}#bm-chat form input{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){#bm *{animation:none!important}}</style>
+<style>#bm{transition:left .45s,top .45s,transform .3s,opacity .3s!important}#bm.tuck,#bm.small{transform:scale(.62);opacity:.7}
+.bm-btn{position:relative;box-shadow:none!important}.bm-btn svg{position:relative;z-index:1}.bm-face{transition:transform .25s}
+.bm-btn::before,.bm-btn::after{content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 60%,#438BFF99 76%,transparent);animation:bmG 7s ease-in-out infinite}
+.bm-btn::after{background:radial-gradient(closest-side,transparent 60%,#19B8E899 76%,transparent);animation-delay:-3.5s}@keyframes bmG{0%,100%{opacity:.15}50%{opacity:.9}}
+#bm[data-m=thinking] .bm-btn::before,#bm[data-m=thinking] .bm-btn::after{animation-duration:1.8s}#bm[data-m=warning] .bm-btn::before,#bm[data-m=warning] .bm-btn::after{background:radial-gradient(closest-side,transparent 60%,#F9731699 76%,transparent)}#bm[data-m=error] .bm-btn::before,#bm[data-m=error] .bm-btn::after{background:radial-gradient(closest-side,transparent 60%,#EF444499 76%,transparent)}
+#bm.asleep{opacity:.65}#bm.asleep svg{animation-duration:6s}#bm.paused *,#bm.paused *::before,#bm.paused *::after{animation-play-state:paused!important}
+.bm-bubble{bottom:auto!important;top:76px!important;left:-84px!important;right:auto!important}.bm-bubble.edge-l{left:0!important}.bm-bubble.edge-r{left:auto!important;right:0!important}</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -15614,7 +15621,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         return `<div class="setting-sub" dir="auto" style="color:#fb7185;margin-top:8px;line-height:1.7;user-select:text;">⚠️ سبب فشل الربط: ${esc(lastErr.short)}${lastErr.detail ? '<br>' + esc(lastErr.detail) : ''}<br><bdi dir="ltr" style="opacity:.7;font-size:11px;">${esc(lastErr.raw)}</bdi></div>`;
       }
-      return { enabled, nativeMissing, isLinked, connect, disconnect, backup, downloadLatest, noteError, noteOk, issue, lastErrorShort, diagHtml, api, listFiles };
+      return { getToken, enabled, nativeMissing, isLinked, connect, disconnect, backup, downloadLatest, noteError, noteOk, issue, lastErrorShort, diagHtml, api, listFiles };
     })();
 
     // =====================================================================
@@ -23720,6 +23727,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
               <span class="setsub-slider-val" id="lbl-snd-vol">${draft.soundVolume}%</span>
             </div>
           </div>
+          ${window.__braimo?.soundHtml() || ''}
           <div class="setsub-box setsub-row"><span class="setting-title">${t('set_snd_type')}</span><button type="button" class="setsub-toggle" id="tog-snd-type" aria-pressed="${draft.soundTyping}"><span></span></button></div>
           <div class="setsub-box setsub-row"><span class="setting-title">${t('set_snd_ok')}</span><button type="button" class="setsub-toggle" id="tog-snd-ok" aria-pressed="${draft.soundSuccess}"><span></span></button></div>
           <div class="setsub-box setsub-row"><span class="setting-title">${t('set_snd_err')}</span><button type="button" class="setsub-toggle" id="tog-snd-fail" aria-pressed="${draft.soundFail}"><span></span></button></div>
@@ -26054,10 +26062,11 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
 
     // ===================== Braimo =====================
     const Braimo = (() => {
-      const P = { idle: ['#1E40AF','#3B82F6','#F97316','#FFFFFF','37,99,235'], greeting: ['#2563EB','#60A5FA','#FB923C','#FFFFFF','59,130,246'], happy: ['#1D4ED8','#38BDF8','#F97316','#FFFFFF','249,115,22'], excited: ['#2563EB','#F97316','#FDE047','#FEF08A','249,115,22'], success: ['#1D4ED8','#10B981','#FFFFFF','#A7F3D0','16,185,129'], celebrate: ['#2563EB','#F97316','#FFFFFF','#FEF08A','249,115,22'], thinking: ['#1E3A8A','#3B82F6','#F97316','#93C5FD','59,130,246'], warning: ['#B45309','#F97316','#FFFFFF','#FDE68A','249,115,22'], error: ['#991B1B','#EF4444','#F97316','#FECACA','239,68,68'] };
+      const P = { idle: ['#1E40AF','#3B82F6','#F97316','#FFFFFF','37,99,235'], greeting: ['#2563EB','#60A5FA','#FB923C','#FFFFFF','59,130,246'], happy: ['#1D4ED8','#38BDF8','#F97316','#FFFFFF','249,115,22'], excited: ['#2563EB','#F97316','#FDE047','#FEF08A','249,115,22'], success: ['#1D4ED8','#10B981','#FFFFFF','#A7F3D0','16,185,129'], celebrate: ['#2563EB','#F97316','#FFFFFF','#FEF08A','249,115,22'], thinking: ['#1E3A8A','#3B82F6','#F97316','#93C5FD','59,130,246'], warning: ['#B45309','#F97316','#FFFFFF','#FDE68A','249,115,22'], error: ['#991B1B','#EF4444','#F97316','#FECACA','239,68,68'], focus: ['#438BFF','#19B8E8','#777BFF','#FFFFFF','67,139,255'], sad: ['#3730A3','#777BFF','#438BFF','#C7D2FE','119,123,255'], surprised: ['#777BFF','#19B8E8','#FDE047','#FFFFFF','25,184,232'], sleepy: ['#3730A3','#777BFF','#19B8E8','#C7D2FE','119,123,255'], asleep: ['#312E81','#4F46E5','#0E7490','#A5B4FC','79,70,229'] };
       const smile = '<path d="M36 62Q44 48 52 62M68 62Q76 48 84 62"/><path d="M47 75Q60 90 73 75"/>';
       const open = '<rect x="39" y="48" width="11" height="22" rx="5.5" class="bm-eye"/><rect x="70" y="48" width="11" height="22" rx="5.5" class="bm-eye"/>';
-      const face = (m, c) => ({ idle: open + '<path d="M52 78Q60 83 68 78"/>', greeting: open + '<path d="M49 76Q60 87 71 76"/>', happy: smile, success: smile, celebrate: smile,
+      const lids = '<path d="M38 62h13M69 62h13"/>';
+      const face = (m, c) => ({ focus: '<path d="M39 56h12M69 56h12M53 80h14"/><g fill="' + c + '"><circle cx="45" cy="63" r="5"/><circle cx="75" cy="63" r="5"/></g>', sad: open + '<path d="M52 83Q60 76 68 83"/>', surprised: '<circle cx="44" cy="56" r="8"/><circle cx="76" cy="56" r="8"/><circle cx="60" cy="81" r="6"/>', sleepy: '<path d="M39 58h12M69 58h12"/>' + lids + '<circle cx="60" cy="81" r="4"/>', asleep: lids + '<path d="M54 80q6 3 12 0"/>', idle: open + '<path d="M52 78Q60 83 68 78"/>', greeting: open + '<path d="M49 76Q60 87 71 76"/>', happy: smile, success: smile, celebrate: smile,
         excited: '<g fill="' + c + '" stroke="none"><circle cx="44" cy="57" r="7.5"/><circle cx="76" cy="57" r="7.5"/></g><path d="M53 72Q60 80 67 72"/>',
         thinking: '<g fill="' + c + '" stroke="none"><circle class="bm-d" cx="42" cy="60" r="4.5"/><circle class="bm-d" cx="60" cy="60" r="4.5"/><circle class="bm-d" cx="78" cy="60" r="4.5"/></g><path d="M53 80Q60 78 67 80"/>',
         warning: '<g fill="' + c + '" stroke="none"><rect x="39" y="51" width="11" height="17" rx="5.5"/><rect x="70" y="55" width="11" height="11" rx="5.5"/></g><ellipse cx="60" cy="80" rx="5.5" ry="4"/>',
@@ -26070,29 +26079,68 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       document.body.append(root, chat);
       const btn = root.querySelector('.bm-btn'), bubble = root.querySelector('.bm-bubble'), msgs = chat.querySelector('.bm-msgs');
       let mood = 'idle', timer = 0;
-      function setMood(m) { mood = m; btn.innerHTML = svg(m); root.style.setProperty('--bm', P[m][4]); }
+      function setMood(m) { mood = m; root.dataset.m = m; btn.innerHTML = svg(m); root.style.setProperty('--bm', P[m][4]); }
       function emit(key, title, text, m, sticky) {
-        setMood(m); clearTimeout(timer);
+        if (asleep) activity();
+        setMood(m); lock = Date.now() + 2500; clearTimeout(timer);
+        fx(m === 'error' || m === 'warning' ? 'error' : m === 'greeting' ? 'hi' : m === 'thinking' ? 'think' : m === 'celebrate' ? 'laugh' : 'success'); if (key !== 'sync') speak(title + '. ' + text);
         if (chat.hidden) {
           bubble.innerHTML = `<b>${cpEsc(title)}</b><button type="button" aria-label="إغلاق">✕</button><p>${cpEsc(text)}</p>`; bubble.hidden = false;
           const r = root.getBoundingClientRect();
-          bubble.classList.toggle('below', r.top < 130); bubble.classList.toggle('right', r.left > innerWidth / 2);
+          bubble.classList.toggle('edge-l', r.left < 90); bubble.classList.toggle('edge-r', r.right > innerWidth - 90);
         }
-        if (!sticky) timer = setTimeout(close, 4200);
+        if (!sticky) timer = setTimeout(() => { close(); look(innerWidth / 2, innerHeight); }, 4200);
       }
       function close() { bubble.hidden = true; setMood('idle'); }
       bubble.addEventListener('click', e => { if (e.target.closest('button')) close(); });
-      // سحب مع البقاء داخل الشاشة وحفظ الموضع
-      const place = (x, y) => { root.style.left = Math.max(6, Math.min(innerWidth - 70, x)) + 'px'; root.style.top = Math.max(6, Math.min(innerHeight - 150, y)) + 'px'; };
-      let saved; try { saved = JSON.parse(localStorage.getItem('sonna3-braimo-pos')); } catch {}
-      place(saved ? saved.x : 10, saved ? saved.y : innerHeight - 170);
+      // ---------- الحركة والنوم والصوت ----------
+      let lock = 0, asleep = false, sleepT = 0, blinkT = 0, taps = [], playing = 0, ac;
+      const snd = () => { try { return { on: true, speak: false, fx: true, vol: 60, ...JSON.parse(localStorage.getItem('sonna3-braimo-sound')) }; } catch { return { on: true, speak: false, fx: true, vol: 60 }; } };
+      const TONES = { hi: [523, 659, 784], success: [659, 988], laugh: [700, 900, 700, 900], wow: [400, 1000], think: [440, 494], error: [300, 220], yawn: [420, 300, 200], wake: [330, 494, 660], tap: [880] };
+      function fx(name) {
+        const p = snd(); if (!p.on || !p.fx || document.hidden || Date.now() < playing || (asleep && name !== 'yawn')) return;
+        try { ac = ac || new AudioContext(); ac.resume(); TONES[name].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + i * .11; o.frequency.value = f; g.gain.setValueAtTime(p.vol / 700, at); g.gain.exponentialRampToValueAtTime(.001, at + .16); o.connect(g).connect(ac.destination); o.start(at); o.stop(at + .17); }); playing = Date.now() + TONES[name].length * 110 + 80; } catch {}
+      }
+      function speak(text) {
+        const p = snd(); if (!p.on || !p.speak || asleep || document.hidden) return;
+        const o = { text: String(text).slice(0, 400), volume: p.vol / 100, pitch: mood === 'sad' || mood === 'error' ? .9 : 1.1 };
+        try { if (capIsNative()) capPlugin('IbraDriveAuth').speak(o).catch(() => {}); else { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(o.text); u.lang = 'ar-MA'; u.volume = o.volume; u.pitch = o.pitch; speechSynthesis.speak(u); } } catch {}
+      }
+      const look = (x, y) => { const g = btn.querySelector('.bm-face'); if (!g) return; const r = root.getBoundingClientRect(); g.style.transform = `translate(${Math.max(-6, Math.min(6, (x - r.left - 32) / 25))}px,${Math.max(-5, Math.min(5, (y - r.top - 32) / 60))}px)`; };
+      const react = (m, ms = 900) => { if (Date.now() < lock || busy || asleep) return; setMood(m); setTimeout(() => { if (Date.now() >= lock && !busy && !asleep) setMood('idle'); }, ms); };
+      const free = (x, y) => [[32, 32], [6, 6], [58, 6], [6, 58], [58, 58]].every(([a, b]) => !document.elementsFromPoint(x + a, y + b).some(el => !root.contains(el) && el.closest('button,input,select,a,[role=button],.kpi-card,.hist-item,.client-card')));
+      const place = (x, y) => { root.style.left = Math.max(4, Math.min(innerWidth - 68, x)) + 'px'; root.style.top = Math.max(4, Math.min(innerHeight - 72, y)) + 'px'; };
+      function home(seek) {
+        const c = innerWidth / 2 - 32, spots = [[c, 6], [c - 80, 6], [c + 80, 6], [4, innerHeight * .4], [innerWidth - 68, innerHeight * .4]];
+        const spot = seek ? spots.find(p => free(...p)) : spots[0];
+        root.classList.toggle('small', !spot); place(...(spot || spots[0]));
+      }
+      function sleepSoon() {
+        clearTimeout(sleepT);
+        sleepT = setTimeout(() => { if (busy || document.querySelector('.bm-m button:not(:disabled)[data-ok]') || !bubble.hidden) return sleepSoon(); fx('yawn'); setMood('sleepy'); setTimeout(() => { if (mood === 'sleepy') { asleep = true; root.classList.add('asleep'); setMood('asleep'); } }, 900); }, 30000);
+      }
+      function activity(e) {
+        if (asleep) { asleep = false; root.classList.remove('asleep'); setMood('sleepy'); fx('wake'); setTimeout(() => react('happy'), 350); }
+        else if (mood === 'sleepy') setMood('idle');
+        if (e && e.clientX !== undefined) look(e.clientX, e.clientY);
+        sleepSoon();
+      }
+      ['pointerdown', 'keydown', 'touchmove'].forEach(n => document.addEventListener(n, activity, { capture: true, passive: true }));
+      document.addEventListener('input', e => { activity(); const r = e.target.getBoundingClientRect(); look(r.left + r.width / 2, r.top); }, true);
+      document.addEventListener('click', e => { if (e.target.closest('.nav-tab,[data-setting],#kpi-settings-btn,.radial-item')) setTimeout(() => home(false), 250); });
+      let st = 0, ly = 0;
+      document.addEventListener('scroll', e => { if (chat.contains(e.target)) return; activity(); const y = e.target.scrollTop || scrollY; react(y > ly ? 'focus' : 'happy', 500); ly = y; root.classList.add('tuck'); clearTimeout(st); st = setTimeout(() => { root.classList.remove('tuck'); home(true); }, 500); }, { capture: true, passive: true });
+      addEventListener('resize', () => home(false));
       let drag = null;
       btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); const r = root.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; });
-      btn.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; if (!drag.moved) { drag.moved = true; emit('drag', 'هوباا!', 'خذني معك 😄', 'excited'); } place(drag.l + dx, drag.t + dy); });
-      const up = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { const r = root.getBoundingClientRect(); try { localStorage.setItem('sonna3-braimo-pos', JSON.stringify({ x: r.left, y: r.top })); } catch {} close(); } else { chat.hidden = !chat.hidden; bubble.hidden = true; setMood(chat.hidden ? 'idle' : 'happy'); } };
+      btn.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true; setMood('excited'); place(drag.l + dx, drag.t + dy); });
+      const up = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) return react('happy'); taps = [...taps.filter(x => Date.now() - x < 1500), Date.now()]; if (taps.length >= 3) { taps = []; fx('wow'); return react('surprised'); } fx('tap'); chat.hidden = !chat.hidden; bubble.hidden = true; react('happy'); };
       btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
-      let st = 0; document.addEventListener('scroll', () => { root.classList.add('tuck'); clearTimeout(st); st = setTimeout(() => root.classList.remove('tuck'), 650); }, { capture: true, passive: true });
-      setInterval(() => { if (document.hidden || (mood !== 'idle' && mood !== 'greeting')) return; const eyes = btn.querySelectorAll('.bm-eye'); eyes.forEach(x => x.classList.add('blink')); setTimeout(() => eyes.forEach(x => x.classList.remove('blink')), 150); }, 4300);
+      function blink() { blinkT = setTimeout(() => { const eyes = btn.querySelectorAll('.bm-eye'); eyes.forEach(x => x.classList.add('blink')); setTimeout(() => eyes.forEach(x => x.classList.remove('blink')), 140); if (!asleep && Math.random() < .2) { look(Math.random() * innerWidth, innerHeight / 3); } blink(); }, 2400 + Math.random() * 4000); }
+      document.addEventListener('visibilitychange', () => { root.classList.toggle('paused', document.hidden); clearTimeout(blinkT); clearTimeout(sleepT); if (document.hidden) { try { window.speechSynthesis?.cancel(); } catch {} } else { activity(); blink(); } });
+      document.addEventListener('input', e => { const k = e.target.dataset?.bs; if (!k) return; const p = snd(); p[k] = e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value); localStorage.setItem('sonna3-braimo-sound', JSON.stringify(p)); });
+      document.addEventListener('click', e => { if (e.target.closest('[data-bs-try]')) { playing = 0; fx('hi'); speak('السلام، أنا برايمو. كيف نقدر نعاونك؟'); } });
+      home(false); sleepSoon(); blink();
       // ---------- البيانات الحقيقية والتقارير ----------
       const say = (html, me) => { const d = document.createElement('div'); d.className = 'bm-m' + (me ? ' me' : ''); d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
       const startOf = k => k === 'year' ? new Date(new Date().getFullYear(), 0, 1) : periodStartDate(k === 'day' ? 'today' : k === 'week' ? 'thisWeek' : 'thisMonth');
@@ -26115,9 +26163,10 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           let y = 0;
           const text = (s, x, yy, size = 28, color = '#1F2433', align = 'right', w = 700) => { g.font = `${w} ${size}px Almarai, Cairo, sans-serif`; g.fillStyle = color; g.textAlign = align; g.direction = align === 'left' ? 'ltr' : 'rtl'; g.fillText(s, x, yy); };
           const fit = h => { if ((y % H) + h > H - 60) y += H - (y % H) + 70; };
-          const gr = g.createLinearGradient(0, 0, 1240, 190); gr.addColorStop(0, '#1D4ED8'); gr.addColorStop(1, '#F97316'); g.fillStyle = gr; g.fillRect(0, 0, 1240, 190);
+          const gr = g.createLinearGradient(0, 0, 1240, 190); gr.addColorStop(0, '#777BFF'); gr.addColorStop(1, '#19B8E8'); g.fillStyle = gr; g.fillRect(0, 0, 1240, 190);
           text('صُناع كاش · SONNA3 CASH', 1170, 80, 46, '#fff'); text(rep.title, 1170, 145, 28, '#fff'); y = 260;
           rep.lines.forEach(([k, v]) => { text(k, 1170, y, 30); text(v, 70, y, 32, '#1D4ED8', 'left'); g.fillStyle = '#E5E7EB'; g.fillRect(70, y + 18, 1100, 2); y += 62; });
+          if (rep.notes) { fit(120); text('ملاحظات وتحليل', 1170, y + 20, 30); y += 70; let line = ''; g.font = '700 26px Almarai, sans-serif'; String(rep.notes).split(/\s+/).forEach(w => { if (g.measureText(line + ' ' + w).width > 1080) { fit(44); text(line, 1170, y, 26); y += 44; line = w; } else line += ' ' + w; }); fit(60); text(line, 1170, y, 26); y += 60; }
           if (rep.buckets.length) {
             fit(440); text('قيمة الخدمات حسب التاريخ', 1170, y + 30, 32); const max = Math.max(...rep.buckets.map(b => b[1])) || 1, bw = 1100 / rep.buckets.length;
             rep.buckets.forEach(([k, v], i) => { const x = 1170 - (i + 1) * bw, h = 290 * v / max; g.fillStyle = '#3B82F6'; g.fillRect(x + bw * .15, y + 370 - h, bw * .7, h); if (rep.buckets.length <= 12 || i % 3 === 0) text(k, x + bw / 2, y + 405, 20, '#6B7280', 'center'); if (rep.buckets.length <= 8) text(formatMoney(v), x + bw / 2, y + 362 - h, 20, '#1F2433', 'center'); });
@@ -26141,15 +26190,29 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           if (type === 'png') { const blob = await new Promise(r => c.toBlob(r, 'image/png')); await deliverFile(blob, name + '.png', rep.title, 'image/png'); }
           else {
             const pages = [];
-            for (let y = 0; y < c.height; y += 1754) { const p = document.createElement('canvas'); p.width = 1240; p.height = 1754; p.getContext('2d').drawImage(c, 0, -y); pages.push({ bytes: bytes(p), w: 1240, h: 1754 }); }
+            for (let y = 0; y < c.height; y += 1754) { const p = document.createElement('canvas'); p.width = 1240; p.height = 1754; const pg = p.getContext('2d'); pg.drawImage(c, 0, -y); pg.fillStyle = '#6B7280'; pg.font = '22px sans-serif'; pg.textAlign = 'center'; pg.fillText(`${y / 1754 + 1} / ${c.height / 1754}`, 620, 1735); pages.push({ bytes: bytes(p), w: 1240, h: 1754 }); }
             await deliverFile(assemblePdfBlob(pages, 'SONNA3 CASH'), name + '.pdf', rep.title, 'application/pdf');
           }
         } catch (e) { say('تعذر إنشاء الملف: ' + cpEsc(e.message || e)); }
       }
+      function design(opt, tpl, title) {
+        const r = build(opt), c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+        const text = (v, x, y, size, color = '#fff', align = 'center') => { g.font = `800 ${size}px Almarai, Cairo, sans-serif`; g.fillStyle = color; g.textAlign = align; g.direction = 'rtl'; g.fillText(v, x, y, 960); };
+        const gr = g.createLinearGradient(0, 0, 1080, 1350); gr.addColorStop(0, '#777BFF'); gr.addColorStop(.5, '#438BFF'); gr.addColorStop(1, '#19B8E8'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+        text('صُناع كاش · SONNA3 CASH', 540, 100, 40); text(title || r.title, 540, 180, 46);
+        const card = (x, y, w, h) => { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x, y, w, h, 34); g.fill(); };
+        if (tpl === 'bars') { card(50, 260, 980, 960); const b = r.buckets.slice(-10), max = Math.max(1, ...b.map(x => x[1])); b.forEach(([k, v], i) => { const w = 900 / b.length, x = 90 + i * w, h = 750 * v / max; g.fillStyle = '#438BFF'; g.fillRect(x + w * .15, 1130 - h, w * .7, h); text(k, x + w / 2, 1180, 24, '#334155'); text(String(Math.round(v)), x + w / 2, 1115 - h, 24, '#1F2433'); }); if (!b.length) text('لا توجد بيانات', 540, 740, 40, '#334155'); }
+        else if (tpl === 'compare') { const len = opt.to - opt.from, p = build({ ...opt, from: new Date(opt.from - len), to: new Date(opt.from - 1) }); card(50, 260, 980, 960); text('الفترة الحالية', 800, 340, 34, '#438BFF'); text('الفترة السابقة', 280, 340, 34, '#64748B'); r.lines.forEach(([k, v], i) => { const y = 440 + i * 130; text(k, 540, y, 28, '#64748B'); text(v, 800, y + 50, 38, '#1F2433'); text(p.lines[i]?.[1] || '—', 280, y + 50, 38, '#64748B'); }); }
+        else r.lines.slice(0, 6).forEach(([k, v], i) => { const x = i % 2 ? 50 : 555, y = 260 + Math.floor(i / 2) * 330; card(x, y, 475, 290); text(k, x + 237, y + 100, 34, '#64748B'); text(v, x + 237, y + 200, 52, '#4338CA'); });
+        const url = c.toDataURL('image/png'), d = say(`<img src="${url}" alt="معاينة التصميم" style="width:100%;border-radius:10px"><div><button type="button">حفظ / مشاركة</button> <button type="button">قالب آخر</button></div>`);
+        const [save, other] = d.querySelectorAll('button');
+        save.onclick = () => c.toBlob(b => deliverFile(b, 'sonna3-design-' + Date.now() + '.png', 'SONNA3 CASH', 'image/png'), 'image/png');
+        other.onclick = () => design(opt, { stats: 'bars', bars: 'compare', compare: 'stats' }[tpl], title);
+      }
       function showReport(opt) {
-        const rep = build(opt);
-        const d = say(`<b>${cpEsc(rep.title)}</b><br>` + (rep.rows.length ? rep.lines.map(l => cpEsc(l[0] + ': ' + l[1])).join('<br>') : 'لا توجد بيانات مسجلة في هذه الفترة.') + '<div><button type="button">PDF</button> <button type="button">صورة</button></div>');
-        const [a, b] = d.querySelectorAll('button'); a.onclick = () => exportReport(rep, 'pdf'); b.onclick = () => exportReport(rep, 'png');
+        const rep = build(opt); rep.notes = opt.notes;
+        const d = say(`<b>${cpEsc(rep.title)}</b><br>` + (rep.rows.length ? rep.lines.map(l => cpEsc(l[0] + ': ' + l[1])).join('<br>') : 'لا توجد بيانات مسجلة في هذه الفترة.') + '<div><button type="button">PDF</button> <button type="button">صورة</button> <button type="button">معاينة</button> <button type="button">تصميم</button></div>');
+        const [a, b, v, ds] = d.querySelectorAll('button'); ds.onclick = () => design(opt, 'stats'); v.onclick = () => say(`<img src="${paint(rep).toDataURL('image/jpeg', .7)}" alt="معاينة" style="width:100%">`); a.onclick = () => exportReport(rep, 'pdf'); b.onclick = () => exportReport(rep, 'png');
       }
       function custom() {
         const iso = d => toLocalIsoDate(d), d = say(`<input type="date" data-f value="${iso(startOf('month'))}"><input type="date" data-t value="${iso(new Date())}"><input data-c placeholder="عميل (اختياري)"><select data-o><option value="">كل العمليات</option>${['مدخول جديد','خلاص كريدي قديم','مصروف','خلاص مورد'].map(o => `<option>${o}</option>`).join('')}</select><button type="button">إنشاء</button>`);
@@ -26171,23 +26234,21 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         showReport({ from: startOf(k === 'sum' ? 'day' : k), to: new Date(), client: null, op: '' });
       });
       // ---------- الذكاء الاصطناعي: Gemini عبر الوسيط + أدوات محلية ----------
-      const cfg = () => { try { return JSON.parse(localStorage.getItem('sonna3-ai')) || {}; } catch { return {}; } };
-      function settings() {
-        const c = cfg(), d = say(`ربط الذكاء الاصطناعي<input data-u placeholder="رابط الـWorker https://..." value="${cpEsc(c.url || '')}"><input data-p type="password" placeholder="رمز الدخول APP_CODE" value="${cpEsc(c.code || '')}"><button type="button">حفظ</button>`);
-        d.querySelector('button').onclick = () => { const url = d.querySelector('[data-u]').value.trim(); if (!/^https:\/\//.test(url)) return say('الرابط يجب أن يبدأ بـ https://'); localStorage.setItem('sonna3-ai', JSON.stringify({ url, code: d.querySelector('[data-p]').value.trim() })); d.remove(); say('تحفظ الربط. اكتب سؤالك.'); };
-      }
+      const WORKER = 'https://snowy-leaf-8cb5.infisami90.workers.dev';
       const OPS = ['مدخول جديد', 'خلاص كريدي قديم', 'مصروف', 'خلاص مورد', 'شراء من مورد'];
       const S = { type: 'string' }, N = { type: 'number' };
       const tool = (name, description, properties, required = []) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required } } });
       const filt = { from: { ...S, description: 'YYYY-MM-DD' }, to: { ...S, description: 'YYYY-MM-DD' }, client: S, op: { type: 'string', enum: OPS } };
       const fields = { op: { type: 'string', enum: OPS }, client: S, unit_price: N, pieces: N, paid: N, amount: N, note: S, date: { ...S, description: 'ISO' }, piece_type: S, due_at: { ...S, description: 'ISO' }, price: N, advance: N };
       const TOOLS = [
+        tool('get_screen', 'ما يراه المستخدم الآن: الصفحة والفترة والفلاتر ونص البطاقات والمبيانات', {}),
+        tool('design', 'تصميم صورة إنفوجرافيك مع معاينة', { ...filt, template: { type: 'string', enum: ['stats', 'bars', 'compare'] }, title: S }),
         tool('summary', 'مجاميع محسوبة من قاعدة البيانات لفترة/عميل/نوع', filt),
         tool('search', 'بحث في العمليات أو العملاء أو المواعيد أو أعمال كموند', { entity: { type: 'string', enum: ['operations', 'clients', 'appointments', 'kmond'] }, query: S, ...filt }, ['entity']),
         tool('add', 'إضافة عملية أو موعد (تطلب موافقة المستخدم)', { entity: { type: 'string', enum: ['operation', 'appointment'] }, ...fields }, ['entity']),
         tool('update', 'تعديل عملية أو موعد بمعرّفه من نتيجة search', { entity: { type: 'string', enum: ['operation', 'appointment'] }, id: S, ...fields }, ['entity', 'id']),
         tool('delete', 'حذف عملية أو موعد بمعرّفه', { entity: { type: 'string', enum: ['operation', 'appointment'] }, id: S }, ['entity', 'id']),
-        tool('report', 'إنشاء تقرير PDF أو صورة', filt)
+        tool('report', 'إنشاء تقرير PDF أو صورة؛ notes تحليل مبني على نتائج summary فقط', { ...filt, notes: S })
       ];
       const day = (v, end) => new Date(v + 'T' + (end ? '23:59:59' : '00:00'));
       function range(a) {
@@ -26213,7 +26274,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       function approve(title, lines) {
         return new Promise(res => {
           const d = say(`<b>${cpEsc(title)}</b><br>${lines.map(cpEsc).join('<br>')}<div><button type="button">✅ موافق</button> <button type="button">إلغاء</button></div>`);
-          const [y, n] = d.querySelectorAll('button'), done = v => { y.disabled = n.disabled = true; res(v); };
+          const [y, n] = d.querySelectorAll('button'); y.dataset.ok = 1; const done = v => { y.disabled = n.disabled = true; res(v); };
           y.onclick = () => done(true); n.onclick = () => done(false);
         });
       }
@@ -26286,15 +26347,15 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         try {
           if (name === 'summary') { const r = build(range(a)); return { title: r.title, totals: Object.fromEntries(r.lines) }; }
           if (name === 'search') return search(a);
-          if (name === 'report') { showReport(range(a)); return { shown: 'ظهرت بطاقة التقرير مع زري PDF وصورة' }; }
+          if (name === 'get_screen') return { page: activeTab, period: getPeriodLabel(activePeriod), clients_excluded_from_cards: kpiExcluded().size, visible_text: (document.querySelector('.stage')?.innerText || '').slice(0, 2500), open_window: ([...document.querySelectorAll('[data-open]')].find(x => /sheet|dialog|setsub/i.test(x.className))?.innerText || '').slice(0, 500) };
+          if (name === 'design') { design(range(a), a.template || 'stats', a.title); return { shown: 'ظهرت معاينة التصميم' }; }
+          if (name === 'report') { showReport({ ...range(a), notes: a.notes }); return { shown: 'ظهرت بطاقة التقرير مع زري PDF وصورة' }; }
           if (['add', 'update', 'delete'].includes(name) && ['operation', 'appointment'].includes(a.entity)) return await write(name, a);
           return { error: 'أمر غير معروف' };
         } catch (e) { return { error: e.message }; }
       }
       const history = []; let busy = false;
       async function ask(text) {
-        const c = cfg();
-        if (!c.url) { say('لتفعيل الفهم الحر أدخل رابط الوسيط ورمز الدخول.'); return settings(); }
         if (!navigator.onLine) return say('لا يوجد اتصال بالإنترنت. الأزرار أعلاه تعمل بدون إنترنت.');
         if (busy) return say('مازال كنجاوب على الطلب السابق.');
         busy = true; setMood('thinking');
@@ -26303,8 +26364,10 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
         try {
           let answer = '';
           for (let i = 0; i < 5 && !answer; i++) {
-            const res = await fetch(c.url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-app-code': c.code || '' }, body: JSON.stringify({ messages, tools: TOOLS }) });
-            if (!res.ok) throw new Error(res.status === 401 ? 'رمز الدخول غير صحيح' : res.status === 429 ? 'انتهى الحد المجاني مؤقتاً، جرّب لاحقاً' : 'تعذر الاتصال (' + res.status + ')');
+            const token = await IBraDrive.getToken('').catch(() => null);
+            if (!token) throw new Error('اربط حساب Google (النسخ الاحتياطي) ليتصل Braimo');
+            const res = await fetch(WORKER, { method: 'POST', headers: { 'content-type': 'application/json', 'x-google-token': token }, body: JSON.stringify({ messages, tools: TOOLS }) });
+            if (!res.ok) throw new Error(res.status === 401 ? 'رفض الوسيط الحساب. GOOGLE_CLIENT_ID المطلوب: ' + ((await res.json().catch(() => ({}))).aud || 'حدّث الـWorker') : res.status === 429 ? 'انتهى الحد المجاني مؤقتاً، جرّب لاحقاً' : 'تعذر الاتصال (' + res.status + ')');
             const m = (await res.json()).choices?.[0]?.message;
             if (!m) throw new Error('رد فارغ');
             messages.push(m);
@@ -26316,14 +26379,13 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
           }
           answer = answer || 'لم أستطع إكمال الطلب.';
           say(cpEsc(answer).replace(/\n/g, '<br>'));
+          speak(answer);
           history.push({ role: 'user', content: text }, { role: 'assistant', content: answer });
           setMood('happy');
-        } catch (e) { say(cpEsc(e.message)); setMood('error'); }
+        } catch (e) { const d = say(cpEsc(e.message) + '<div><button type="button">إعادة المحاولة</button></div>'); d.querySelector('button').onclick = () => { d.remove(); ask(text); }; setMood('sad'); fx('error'); }
         busy = false; setTimeout(() => setMood('idle'), 2200);
       }
       chat.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = e.target.querySelector('input'), v = i.value.trim(); if (!v) return; say(cpEsc(v), true); i.value = ''; ask(v); });
-      chat.querySelector('.bm-chips').insertAdjacentHTML('beforeend', '<button type="button" data-ai>⚙️ الربط</button>');
-      chat.querySelector('[data-ai]').onclick = settings;
       // ---------- أحداث حقيقية فقط ----------
       addEventListener('online', () => emit('online', 'عاد الاتصال بالإنترنت', 'يمكنك متابعة العمل.', 'success'));
       addEventListener('offline', () => emit('offline', 'انقطع الإنترنت', 'سيُحفظ عملك محلياً.', 'warning', true));
@@ -26345,7 +26407,7 @@ html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{-webkit-backdr
       setMood('idle');
       try { const d = new Date().toDateString(); if (localStorage.getItem('sonna3-greeted') !== d) { localStorage.setItem('sonna3-greeted', d); setTimeout(() => emit('hi', 'مرحباً بك!', 'السلام عليكم! كيف نقدر نعاونك اليوم؟', 'greeting'), 1200); } } catch {}
       say('السلام عليكم! أنا Braimo. اختر ملخصاً أو تقريراً من بياناتك.');
-      return { saved: (party, total) => emit('saved', 'تم حفظ الخدمة بنجاح', `${party || ''} — ${formatMoney(total)}`, 'celebrate') };
+      return { soundHtml: () => { const p = snd(), row = (k, l) => `<label class="setsub-row" style="display:flex;justify-content:space-between;padding:6px 0"><span class="setting-title">${l}</span><input type="checkbox" data-bs="${k}" ${p[k] ? 'checked' : ''}></label>`; return `<div class="setsub-box"><b>صوت Braimo</b>${row('on', 'كل أصوات Braimo')}${row('speak', 'قراءة الرسائل صوتياً')}${row('fx', 'المؤثرات والتفاعلات')}<input type="range" min="0" max="100" data-bs="vol" value="${p.vol}" style="width:100%"><button type="button" class="setsub-btn-ghost" data-bs-try>تجربة الصوت</button></div>`; }, saved: (party, total) => emit('saved', 'تم حفظ الخدمة بنجاح', `${party || ''} — ${formatMoney(total)}`, 'celebrate') };
     })();
     window.__braimo = Braimo;
 </script>
