@@ -227,6 +227,25 @@ public class IbraDriveAuthPlugin extends Plugin {
         });
     }
 
+    private android.speech.tts.TextToSpeech tts;
+
+    @PluginMethod
+    public void speak(final PluginCall call) {
+        if (tts != null) { say(call); return; }
+        tts = new android.speech.tts.TextToSpeech(getContext(), status -> {
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) { say(call); } else { tts = null; call.reject("tts_unavailable"); }
+        });
+    }
+
+    private void say(PluginCall call) {
+        tts.setLanguage(new java.util.Locale("ar"));
+        tts.setPitch(call.getFloat("pitch", 1f));
+        android.os.Bundle params = new android.os.Bundle();
+        params.putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME, call.getFloat("volume", 1f));
+        tts.speak(call.getString("text", ""), android.speech.tts.TextToSpeech.QUEUE_FLUSH, params, "braimo");
+        call.resolve();
+    }
+
     private static void rejectWith(PluginCall call, Exception e) {
         int code = (e instanceof ApiException) ? ((ApiException) e).getStatusCode() : -1;
         call.reject("api_" + code + ": " + e.getMessage(), "api_" + code);
