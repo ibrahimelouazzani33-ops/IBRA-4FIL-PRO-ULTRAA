@@ -20,7 +20,21 @@
       root.dataset.theme = theme || 'dark';
     })();
 
+    // بوابة الدخول: التطبيق ما كيتعرضش حتى تكمل التهيئة أو يتحل القفل
+    window.s3Gate = (() => {
+      let locked = false;
+      try { const c = JSON.parse(localStorage.getItem('ibra4fil_app_settings_v1') || '{}'); locked = !!(c.lockEnabled && c.pinCode); } catch {}
+      const g = {
+        apply(away) { let setup = false; try { setup = !localStorage.getItem('ibra4fil_setup_done_v1'); } catch {} document.documentElement.classList.toggle('s3-gate', !!(locked || away || setup)); },
+        lock() { locked = true; g.apply(); }, unlock() { locked = false; g.apply(); }
+      };
+      g.apply();
+      return g;
+    })();
+
   </script>
+  <style id="s3-gate-css">html.s3-gate{background:#0B0E17}html.s3-gate body{visibility:hidden}
+html.s3-gate :is(.ilk-root,#welcome-splash-backdrop[data-open],#setup-prep-backdrop[data-open],#setup-wizard-backdrop[data-open],[class*=dialog][data-open],.bk-ov,.radial-feedback[data-visible]){visibility:visible}</style>
   <style>
     :root {
       color-scheme: light;
@@ -11704,6 +11718,11 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
 .nav-sched-badge:not(.s3-seen){background:#EF4444!important;color:#fff!important;animation:s3Beat .8s ease-in-out infinite!important}@keyframes s3Beat{0%{scale:1;box-shadow:0 0 0 0 #EF4444aa}50%{scale:1.35}100%{scale:1;box-shadow:0 0 0 9px #EF444400}}
 @media (prefers-reduced-motion:reduce){.s3-fx.s3-edge{opacity:1;translate:none;scale:1}.s3-fx,#s3-progress,.period-dialog,.radial-feedback{transition:none!important}.bk-card,.party-credit-dd,.cp-list,.nav-sched-badge,[data-trail]::after{animation:none!important}}
 </style>
+<style id="s3-timing">:is(.period-dialog,.confirm-dialog,.photo-dialog,.dt-dialog){transition-duration:120ms!important;transition-delay:0s!important}:is(.period-dialog,.confirm-dialog,.photo-dialog,.dt-dialog)[data-open]{transition-duration:150ms!important}:is(.settings-dialog,.settings-sheet,.setsub-dialog,.pfile-dialog){transition-duration:150ms!important;transition-delay:0s!important}:is(.settings-dialog,.settings-sheet,.setsub-dialog,.pfile-dialog)[data-open]{transition-duration:180ms!important}.entry-sheet{transition-duration:120ms!important;transition-delay:0s!important}.entry-sheet[data-open]{transition-duration:150ms!important}.radial-feedback{transition-duration:150ms!important;transition-delay:0s!important}.radial-feedback{transition-duration:150ms!important}.radial-feedback[data-visible]{transition-duration:180ms!important}.bk-card{animation-duration:150ms}.party-credit-dd[data-open],.bm-bubble{animation-duration:120ms}.cp-list{animation-duration:130ms}
+html body button:not(#_){transition-duration:90ms;transition-delay:0s;touch-action:manipulation}html body :is(input,select,textarea):not(#_){transition-duration:100ms}
+:is(.period-dialog,.confirm-dialog,.photo-dialog,.setsub-dialog,.pfile-dialog,.settings-dialog,.entry-sheet){transition-timing-function:cubic-bezier(.22,1,.36,1)!important}
+html.perf-lite :is(.period-dialog,.confirm-dialog,.photo-dialog,.setsub-dialog,.pfile-dialog,.settings-dialog,.entry-sheet,.entry-sheet *){filter:none!important}
+@media (prefers-reduced-motion:reduce){:is(.period-dialog,.confirm-dialog,.photo-dialog,.setsub-dialog,.pfile-dialog,.settings-dialog,.entry-sheet,.radial-feedback,button){transition-duration:1ms!important}}</style>
 </head>
 <body>
   <div class="wel-backdrop" id="welcome-splash-backdrop" role="dialog" aria-modal="true" aria-labelledby="wel-splash-title" aria-hidden="true">
@@ -23051,6 +23070,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
     function askPin(cancelable) {
       return new Promise(resolve => {
         if (pinOverlayEl) { resolve(false); return; }
+        if (!cancelable) window.s3Gate.lock();
         const SYMS = [['+', 'top:12%;left:10%;color:#F472B6;font-size:24px;animation-delay:0s'], ['π', 'top:18%;right:12%;color:#22D3B7;font-size:30px;animation-delay:1.5s'], ['∑', 'top:35%;left:6%;color:#6D8BFF;font-size:24px;animation-delay:2.2s'], ['×', 'top:48%;right:7%;color:#F59E0B;font-size:20px;animation-delay:.8s'], ['∞', 'bottom:18%;left:14%;color:#22D3B7;font-size:30px;animation-delay:3s'], ['÷', 'bottom:14%;right:14%;color:#F472B6;font-size:24px;animation-delay:1.2s'], ['○', 'bottom:8%;left:45%;color:#6D8BFF;font-size:20px;animation-delay:2.7s']];
         const KEYS = [['1', 'blue'], ['2', 'teal'], ['3', 'pink'], ['4', 'pink'], ['5', 'blue'], ['6', 'teal'], ['7', 'blue'], ['8', 'teal'], ['9', 'pink']];
         const ov = document.createElement('div');
@@ -23100,6 +23120,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
           closed = true;
           pinOverlayEl = null;
           window.removeEventListener('keydown', onKey, true);
+          if (ok && !cancelable) window.s3Gate.unlock();
           resolve(ok);
         };
         const unlock = () => {
@@ -23180,12 +23201,12 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
       return askPin(true);
     }
     function verifyIfPinSet() { return hasPin() ? askPin(true) : Promise.resolve(true); }
-    if (pinEnforced()) askPin(false);
+    if (pinEnforced()) askPin(false); else window.s3Gate.unlock();
     (function () {
       let hiddenAt = 0;
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { hiddenAt = Date.now(); return; }
-        if (pinEnforced() && !pinOverlayEl && hiddenAt && Date.now() - hiddenAt > 60000) askPin(false);
+        if (document.hidden) { hiddenAt = Date.now(); if (pinEnforced()) window.s3Gate.apply(true); return; }
+        if (pinEnforced() && !pinOverlayEl && hiddenAt && Date.now() - hiddenAt > 60000) askPin(false); else window.s3Gate.apply();
       });
     })();
 
@@ -25111,6 +25132,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
         appSettings.backupConnected = !!(IBraDrive.enabled() && IBraDrive.isLinked());
         persistAppSettings();
         try { localStorage.setItem(SETUP_DONE_KEY, '1'); } catch {}
+        window.s3Gate.apply();
         if (appSettings.theme !== prevTheme) {
           setThemeWithMagic(appSettings.theme, wizNextBtn);
         } else {
@@ -26052,7 +26074,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
 
     try {
       if (!localStorage.getItem(SETUP_DONE_KEY)) {
-        setTimeout(openWelcomeSplash, 350);
+        openWelcomeSplash();
       }
     } catch {}
 
@@ -26099,7 +26121,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
       document.body.append(root, chat);
       const btn = root.querySelector('.bm-btn'), bubble = root.querySelector('.bm-bubble'), msgs = chat.querySelector('.bm-msgs');
       let mood = 'idle', timer = 0;
-      function setMood(m) { mood = m; root.dataset.m = m; btn.innerHTML = svg(m); root.style.setProperty('--bm', P[m][4]); }
+      function setMood(m) { if (m === mood && btn.firstChild) return; mood = m; root.dataset.m = m; btn.innerHTML = svg(m); root.style.setProperty('--bm', P[m][4]); }
       function emit(key, title, text, m, sticky) {
         if (asleep) activity();
         setMood(m); lock = Date.now() + 2500; clearTimeout(timer);
@@ -26126,7 +26148,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
         const o = { text: String(text).slice(0, 400), volume: p.vol / 100, pitch: mood === 'sad' || mood === 'error' ? .9 : 1.1 };
         try { if (capIsNative()) capPlugin('IbraDriveAuth').speak(o).catch(() => {}); else { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(o.text); u.lang = 'ar-MA'; u.volume = o.volume; u.pitch = o.pitch; speechSynthesis.speak(u); } } catch {}
       }
-      const look = (x, y) => { const g = btn.querySelector('.bm-face'); if (!g) return; const r = root.getBoundingClientRect(); g.style.transform = `translate(${Math.max(-6, Math.min(6, (x - r.left - 32) / 25))}px,${Math.max(-5, Math.min(5, (y - r.top - 32) / 60))}px)`; };
+      let lf = 0; const look = (x, y) => { if (lf) return; lf = requestAnimationFrame(() => { lf = 0; }); const g = btn.querySelector('.bm-face'); if (!g) return; const r = root.getBoundingClientRect(); g.style.transform = `translate(${Math.max(-6, Math.min(6, (x - r.left - 32) / 25))}px,${Math.max(-5, Math.min(5, (y - r.top - 32) / 60))}px)`; };
       const react = (m, ms = 900) => { if (Date.now() < lock || busy || asleep) return; setMood(m); setTimeout(() => { if (Date.now() >= lock && !busy && !asleep) setMood('idle'); }, ms); };
       const free = (x, y) => [[32, 32], [6, 6], [58, 6], [6, 58], [58, 58]].every(([a, b]) => !document.elementsFromPoint(x + a, y + b).some(el => !root.contains(el) && el.closest('button,input,select,a,[role=button],.kpi-card,.hist-item,.client-card')));
       const place = (x, y) => { root.style.left = Math.max(4, Math.min(innerWidth - 68, x)) + 'px'; root.style.top = Math.max(4, Math.min(innerHeight - 72, y)) + 'px'; };
@@ -26149,7 +26171,7 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
       document.addEventListener('input', e => { activity(); const r = e.target.getBoundingClientRect(); look(r.left + r.width / 2, r.top); }, true);
       document.addEventListener('click', e => { if (e.target.closest('.nav-tab,[data-setting],#kpi-settings-btn,.radial-item')) setTimeout(() => home(false), 250); });
       let st = 0, ly = 0;
-      document.addEventListener('scroll', e => { if (chat.contains(e.target)) return; activity(); const y = e.target.scrollTop || scrollY; react(y > ly ? 'focus' : 'happy', 500); ly = y; root.classList.add('tuck'); clearTimeout(st); st = setTimeout(() => { root.classList.remove('tuck'); home(true); }, 500); }, { capture: true, passive: true });
+      let sf = 0; document.addEventListener('scroll', e => { if (sf || chat.contains(e.target)) return; sf = requestAnimationFrame(() => { sf = 0; }); activity(); const y = e.target.scrollTop || scrollY; react(y > ly ? 'focus' : 'happy', 500); ly = y; root.classList.add('tuck'); clearTimeout(st); st = setTimeout(() => { root.classList.remove('tuck'); home(true); }, 500); }, { capture: true, passive: true });
       addEventListener('resize', () => home(false));
       let drag = null;
       btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); const r = root.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; });
@@ -26436,10 +26458,16 @@ input[type=search],[id*=search-input]{transition:box-shadow .3s cubic-bezier(.34
       const calm = matchMedia('(prefers-reduced-motion: reduce)');
       const bar = document.body.appendChild(Object.assign(document.createElement('div'), { id: 's3-progress' }));
       const hideBar = () => { bar.style.opacity = 0; bar.style.transform = 'scaleX(0)'; };
+      let pf = 0, pel = null;
       document.addEventListener('scroll', e => {
-        const el = e.target === document ? document.scrollingElement : e.target;
-        if (activeTab === 'dashboard' || !el.closest?.('.stage') || el.scrollHeight < el.clientHeight * 1.8) return;
-        bar.style.opacity = 1; bar.style.transform = `scaleX(${Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight))})`;
+        pel = e.target === document ? document.scrollingElement : e.target;
+        if (pf) return;
+        pf = requestAnimationFrame(() => {
+          pf = 0;
+          const el = pel;
+          if (activeTab === 'dashboard' || !el.closest?.('.stage') || el.scrollHeight < el.clientHeight * 1.8) return;
+          bar.style.opacity = 1; bar.style.transform = `scaleX(${Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight))})`;
+        });
       }, { capture: true, passive: true });
       // دخول/خروج العناصر عند الحواف (خارج الداشبورد)
       const LIST = '.hist-item,.client-card,.note-item,.report-client-card';
